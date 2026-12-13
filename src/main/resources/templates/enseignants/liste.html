@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Liste des Enseignants</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<h3>Liste des enseignants</h3>
+			<div class="row">
+				<div class="col-md-8">
+					<form class="form-inline" th:action="@{/enseignant/index}" method="get">
+						<div class="form-group">
+							<label>Mot Clé (nom) :</label>
+							<input class="form-control" type="text" name="motCle" th:value="${motCle}" />
+						</div>
+						<button class="btn btn-primary" type="submit">Chercher</button>
+					</form>
+				</div>
+				<div class="col-md-4 text-right">
+					<a class="btn btn-success" th:href="@{/enseignant/form}">+ Nouvel enseignant</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="container spacer">
+			<table class="table table-striped">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nom</th>
+						<th>Prénom</th>
+						<th>Email</th>
+						<th>Grade</th>
+						<th>Département</th>
+						<th colspan="2">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:if="${#lists.isEmpty(pageEnseignants.content)}">
+						<td colspan="8" class="text-center text-muted">Aucun enseignant trouvé.</td>
+					</tr>
+					<tr th:each="e : ${pageEnseignants.content}">
+						<td th:text="${e.id}"></td>
+						<td th:text="${e.nom}"></td>
+						<td th:text="${e.prenom}"></td>
+						<td th:text="${e.email}"></td>
+						<td th:text="${e.grade}"></td>
+						<td th:text="${e.departement}"></td>
+						<td><a class="btn btn-xs btn-warning"
+							th:href="@{/enseignant/edit(id=${e.id})}">Editer</a></td>
+						<td><a class="btn btn-xs btn-danger"
+							onclick="return confirm('Confirmez-vous la suppression de cet enseignant ?')"
+							th:href="@{/enseignant/delete(id=${e.id},page=${pageCourante},motCle=${motCle})}">Supprimer</a></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="container">
+			<ul class="nav nav-pills">
+				<li th:each="p : ${pages}" th:class="${p == pageCourante} ? 'active' : ''">
+					<a th:text="${p}" th:href="@{/enseignant/index(page=${p}, motCle=${motCle})}"></a>
+				</li>
+			</ul>
+		</div>
+	</div>
+</body>
+</html>

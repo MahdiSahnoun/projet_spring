@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Accueil - Gestion des Stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<div class="jumbotron">
+				<h2>Gestion des stages et du suivi des étudiants</h2>
+				<p>Plateforme universitaire de gestion des stages, des entreprises d'accueil,
+					des encadrants pédagogiques et du suivi d'avancement.</p>
+			</div>
+
+			<div class="row">
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value" th:text="${stats.nombreTotalStages}">0</div>
+						<div>Stages enregistrés</div>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value" th:text="${stats.nombrePropositionsSansEncadrant}">0</div>
+						<div>Propositions sans encadrant</div>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value" th:text="${stats.nombreStagesEnRetard}">0</div>
+						<div>Stages en retard</div>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value"
+							th:text="${#numbers.formatDecimal(stats.tauxEtapesValidees, 1, 1) + '%'}">0%</div>
+						<div>Taux d'étapes validées</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row spacer">
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading">
+							<strong>Administrateur pédagogique</strong>
+						</div>
+						<div class="panel-body">
+							<p>Gérer les étudiants, enseignants, entreprises d'accueil,
+								affecter les encadrants et consulter les statistiques.</p>
+							<a class="btn btn-primary btn-sm btn-action" th:href="@{/etudiant/index}">Étudiants</a>
+							<a class="btn btn-primary btn-sm btn-action" th:href="@{/enseignant/index}">Enseignants</a>
+							<a class="btn btn-primary btn-sm btn-action" th:href="@{/entreprise/index}">Entreprises</a>
+							<a class="btn btn-default btn-sm btn-action" th:href="@{/stage/index}">Stages</a>
+							<a class="btn btn-info btn-sm btn-action" th:href="@{/statistiques}">Statistiques</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading">
+							<strong>Enseignant encadrant</strong>
+						</div>
+						<div class="panel-body">
+							<p>Consulter les étudiants affectés, planifier les réunions de suivi,
+								ajouter des observations et valider les étapes de stage.</p>
+							<a class="btn btn-success btn-sm" th:href="@{/espace-enseignant}">Accéder à l'espace</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading">
+							<strong>Étudiant stagiaire</strong>
+						</div>
+						<div class="panel-body">
+							<p>Proposer un stage, déclarer l'avancement des travaux, déposer
+								des livrables et consulter les retours de l'encadrant.</p>
+							<a class="btn btn-warning btn-sm" th:href="@{/espace-etudiant}">Accéder à l'espace</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

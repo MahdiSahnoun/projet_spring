@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Espace Étudiant Stagiaire</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<h3>Espace Étudiant Stagiaire</h3>
+			<form class="form-inline" th:action="@{/espace-etudiant}" method="get">
+				<div class="form-group">
+					<label>Sélectionner un étudiant :</label>
+					<select class="form-control" name="etudiantId">
+						<option value="">-- Choisir un étudiant --</option>
+						<option th:each="et : ${etudiants}" th:value="${et.id}"
+							th:selected="${etudiantId != null and etudiantId == et.id}"
+							th:text="${et.nomComplet + ' (' + et.matricule + ')'}">
+						</option>
+					</select>
+				</div>
+				<button class="btn btn-primary" type="submit">Accéder</button>
+			</form>
+		</div>
+
+		<div class="container spacer" th:if="${etudiant != null}">
+			<div class="alert alert-info">
+				Connecté en tant que : <strong th:text="${etudiant.nomComplet}"></strong>
+				(Matricule : <span th:text="${etudiant.matricule}"></span> - <span th:text="${etudiant.niveau}"></span>)
+			</div>
+
+			<div th:if="${stageActif == null}" class="panel panel-default">
+				<div class="panel-heading"><strong>Aucun stage actif</strong></div>
+				<div class="panel-body">
+					<p>Vous n'avez pas encore de stage proposé ou en cours.</p>
+					<a class="btn btn-success"
+						th:href="@{/espace-etudiant/stage/form(etudiantId=${etudiantId})}">Proposer un stage</a>
+				</div>
+			</div>
+
+			<div th:if="${stageActif != null}">
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<strong>Mon stage actif : <span th:text="${stageActif.sujet}"></span></strong>
+						<span class="label label-info pull-right" th:text="${stageActif.statut.libelle}"></span>
+					</div>
+					<div class="panel-body">
+						<p><strong>Entreprise :</strong> <span th:text="${stageActif.entreprise.raisonSociale}"></span></p>
+						<p><strong>Encadrant :</strong>
+							<span th:text="${stageActif.encadrant != null ? stageActif.encadrant.nomComplet : 'En attente d''affectation'}"></span>
+						</p>
+						<p><strong>Période :</strong>
+							<span th:text="${#dates.format(stageActif.dateDebut, 'yyyy-MM-dd')}"></span>
+							&rarr;
+							<span th:text="${#dates.format(stageActif.dateFin, 'yyyy-MM-dd')}"></span>
+						</p>
+						<p><strong>Description :</strong> <span th:text="${stageActif.description} ?: '-'"></span></p>
+
+						<div th:if="${stageActif.statut.name() == 'PROPOSE'}">
+							<a class="btn btn-warning btn-sm"
+								th:href="@{/espace-etudiant/stage/{id}/edit(id=${stageActif.id}, etudiantId=${etudiantId})}">
+								Modifier la proposition
+							</a>
+							<form style="display: inline;"
+								th:action="@{/espace-etudiant/stage/{id}/retirer(id=${stageActif.id})}" method="post">
+								<input type="hidden" name="etudiantId" th:value="${etudiantId}" />
+								<button class="btn btn-danger btn-sm" type="submit"
+									onclick="return confirm('Confirmez-vous le retrait de cette proposition ?')">
+									Retirer la proposition
+								</button>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<div class="panel panel-default">
+					<div class="panel-heading"><strong>Étapes du stage</strong></div>
+					<div class="panel-body">
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>Ordre</th>
+									<th>Étape</th>
+									<th>Statut</th>
+									<th>Commentaire encadrant</th>
+									<th>Action</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="et : ${etapes}">
+									<td th:text="${et.ordre}"></td>
+									<td th:text="${et.typeEtape.libelle}"></td>
+									<td><span class="label label-default" th:text="${et.statut}"></span></td>
+									<td th:text="${et.commentaireEncadrant} ?: '-'"></td>
+									<td>
+										<form th:if="${stageActif.statut.name() == 'EN_COURS' and (et.statut.name() == 'A_FAIRE' or et.statut.name() == 'A_REVOIR')}"
+											th:action="@{/espace-etudiant/etape/{id}/soumettre(id=${et.id})}" method="post">
+											<input type="hidden" name="etudiantId" th:value="${etudiantId}" />
+											<button class="btn btn-xs btn-primary" type="submit">Soumettre l'étape</button>
+										</form>
+										<span th:if="${!(stageActif.statut.name() == 'EN_COURS' and (et.statut.name() == 'A_FAIRE' or et.statut.name() == 'A_REVOIR'))}"
+											class="text-muted">-</span>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="row" th:if="${stageActif.statut.name() == 'EN_COURS'}">
+					<div class="col-md-6">
+						<div class="panel panel-default">
+							<div class="panel-heading"><strong>Déclarer l'avancement des travaux</strong></div>
+							<div class="panel-body">
+								<form th:action="@{/espace-etudiant/stage/{id}/avancement(id=${stageActif.id})}"
+									method="post" th:object="${nouvelleDeclaration}">
+									<input type="hidden" name="etudiantId" th:value="${etudiantId}" />
+									<div class="form-group">
+										<label class="control-label">Pourcentage d'avancement (0 - 100)</label>
+										<input class="form-control" type="number" min="0" max="100"
+											th:field="*{pourcentageAvancement}" />
+										<span class="red" th:errors="*{pourcentageAvancement}"></span>
+									</div>
+									<div class="form-group">
+										<label class="control-label">Description</label>
+										<textarea class="form-control" rows="2" th:field="*{description}"></textarea>
+										<span class="red" th:errors="*{description}"></span>
+									</div>
+									<button class="btn btn-primary btn-sm" type="submit">Déclarer</button>
+								</form>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-md-6">
+						<div class="panel panel-default">
+							<div class="panel-heading"><strong>Déposer un livrable</strong></div>
+							<div class="panel-body">
+								<form th:action="@{/espace-etudiant/stage/{id}/livrable(id=${stageActif.id})}"
+									method="post" th:object="${nouveauLivrable}">
+									<input type="hidden" name="etudiantId" th:value="${etudiantId}" />
+									<div class="form-group">
+										<label class="control-label">Titre</label>
+										<input class="form-control" type="text" th:field="*{titre}" />
+										<span class="red" th:errors="*{titre}"></span>
+									</div>
+									<div class="form-group">
+										<label class="control-label">Lien (http:// ou https://)</label>
+										<input class="form-control" type="url" th:field="*{lien}"
+											placeholder="https://github.com/..." />
+										<span class="red" th:errors="*{lien}"></span>
+									</div>
+									<div class="form-group">
+										<label class="control-label">Étape associée (optionnel)</label>
+										<select class="form-control" name="etapeId">
+											<option value="">-- Aucune --</option>
+											<option th:each="et : ${etapes}" th:value="${et.id}"
+												th:text="${et.ordre + ' - ' + et.typeEtape.libelle}">
+											</option>
+										</select>
+									</div>
+									<div class="form-group">
+										<label class="control-label">Description</label>
+										<textarea class="form-control" rows="2" th:field="*{description}"></textarea>
+										<span class="red" th:errors="*{description}"></span>
+									</div>
+									<button class="btn btn-primary btn-sm" type="submit">Déposer</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-md-4">
+						<div class="panel panel-default">
+							<div class="panel-heading"><strong>Mes déclarations d'avancement</strong></div>
+							<div class="panel-body">
+								<p th:if="${#lists.isEmpty(declarations)}" class="text-muted">Aucune déclaration.</p>
+								<ul class="list-group" th:if="${!#lists.isEmpty(declarations)}">
+									<li class="list-group-item" th:each="d : ${declarations}">
+										<strong th:text="${d.pourcentageAvancement + '%'}"></strong>
+										<small th:text="${#dates.format(d.dateDeclaration, 'yyyy-MM-dd')}"></small>
+										<p th:text="${d.description}"></p>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4">
+						<div class="panel panel-default">
+							<div class="panel-heading"><strong>Mes livrables</strong></div>
+							<div class="panel-body">
+								<p th:if="${#lists.isEmpty(livrables)}" class="text-muted">Aucun livrable.</p>
+								<ul class="list-group" th:if="${!#lists.isEmpty(livrables)}">
+									<li class="list-group-item" th:each="l : ${livrables}">
+										<strong th:text="${l.titre}"></strong><br />
+										<a th:href="${l.lien}" target="_blank" th:text="${l.lien}"></a>
+										<p th:text="${l.description}"></p>
+										<form th:if="${stageActif.statut.name() == 'EN_COURS'}"
+											th:action="@{/espace-etudiant/livrable/{id}/supprimer(id=${l.id})}" method="post">
+											<input type="hidden" name="etudiantId" th:value="${etudiantId}" />
+											<button class="btn btn-xs btn-danger" type="submit">Supprimer</button>
+										</form>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4">
+						<div class="panel panel-default">
+							<div class="panel-heading"><strong>Observations de l'encadrant</strong></div>
+							<div class="panel-body">
+								<p th:if="${#lists.isEmpty(observations)}" class="text-muted">Aucune observation.</p>
+								<ul class="list-group" th:if="${!#lists.isEmpty(observations)}">
+									<li class="list-group-item" th:each="o : ${observations}">
+										<span class="label label-primary" th:text="${o.typeObservation}"></span>
+										<small th:text="${#dates.format(o.dateObservation, 'yyyy-MM-dd HH:mm')}"></small>
+										<p th:text="${o.contenu}"></p>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="panel panel-default">
+					<div class="panel-heading"><strong>Réunions de suivi</strong></div>
+					<div class="panel-body">
+						<p th:if="${#lists.isEmpty(reunions)}" class="text-muted">Aucune réunion planifiée.</p>
+						<table class="table table-striped" th:if="${!#lists.isEmpty(reunions)}">
+							<thead>
+								<tr>
+									<th>Date</th>
+									<th>Mode</th>
+									<th>Lieu / Lien</th>
+									<th>Ordre du jour</th>
+									<th>Statut</th>
+									<th>Compte rendu</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="r : ${reunions}">
+									<td th:text="${#dates.format(r.dateReunion, 'yyyy-MM-dd HH:mm')}"></td>
+									<td th:text="${r.modeReunion}"></td>
+									<td th:text="${r.lieuOuLien} ?: '-'"></td>
+									<td th:text="${r.ordreDuJour}"></td>
+									<td><span class="label label-default" th:text="${r.statut}"></span></td>
+									<td th:text="${r.compteRendu} ?: '-'"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+
+			<div class="panel panel-default spacer" th:if="${!#lists.isEmpty(historiqueStages)}">
+				<div class="panel-heading"><strong>Historique de mes stages</strong></div>
+				<table class="table table-striped">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Sujet</th>
+							<th>Entreprise</th>
+							<th>Période</th>
+							<th>Statut</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="h : ${historiqueStages}">
+							<td th:text="${h.id}"></td>
+							<td th:text="${h.sujet}"></td>
+							<td th:text="${h.entreprise.raisonSociale}"></td>
+							<td>
+								<span th:text="${#dates.format(h.dateDebut, 'yyyy-MM-dd')}"></span>
+								&rarr;
+								<span th:text="${#dates.format(h.dateFin, 'yyyy-MM-dd')}"></span>
+							</td>
+							<td><span class="label label-default" th:text="${h.statut.libelle}"></span></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

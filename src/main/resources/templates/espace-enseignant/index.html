@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Espace Enseignant Encadrant</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<h3>Espace Enseignant Encadrant</h3>
+			<form class="form-inline" th:action="@{/espace-enseignant}" method="get">
+				<div class="form-group">
+					<label>Sélectionner un enseignant :</label>
+					<select class="form-control" name="enseignantId">
+						<option value="">-- Choisir un enseignant --</option>
+						<option th:each="ens : ${enseignants}" th:value="${ens.id}"
+							th:selected="${enseignantId != null and enseignantId == ens.id}"
+							th:text="${ens.nomComplet + ' (' + (ens.departement != null ? ens.departement : '') + ')'}">
+						</option>
+					</select>
+				</div>
+				<button class="btn btn-primary" type="submit">Accéder</button>
+			</form>
+		</div>
+
+		<div class="container spacer" th:if="${enseignant != null}">
+			<div class="alert alert-info">
+				Connecté en tant que : <strong th:text="${enseignant.nomComplet}"></strong>
+				(<span th:text="${enseignant.grade}"></span> - <span th:text="${enseignant.departement}"></span>)
+			</div>
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Étudiants affectés (stages actifs)</strong></div>
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>Matricule</th>
+									<th>Nom complet</th>
+									<th>Email</th>
+									<th>Niveau</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#lists.isEmpty(etudiantsAffectes)}">
+									<td colspan="4" class="text-center text-muted">Aucun étudiant affecté.</td>
+								</tr>
+								<tr th:each="et : ${etudiantsAffectes}">
+									<td th:text="${et.matricule}"></td>
+									<td th:text="${et.nomComplet}"></td>
+									<td th:text="${et.email}"></td>
+									<td th:text="${et.niveau}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Réunions à venir</strong></div>
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>Date</th>
+									<th>Mode</th>
+									<th>Stage</th>
+									<th>Ordre du jour</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#lists.isEmpty(reunionsAVenir)}">
+									<td colspan="4" class="text-center text-muted">Aucune réunion planifiée.</td>
+								</tr>
+								<tr th:each="r : ${reunionsAVenir}">
+									<td th:text="${#dates.format(r.dateReunion, 'yyyy-MM-dd HH:mm')}"></td>
+									<td th:text="${r.modeReunion}"></td>
+									<td th:text="${r.stage.sujet}"></td>
+									<td th:text="${r.ordreDuJour}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+
+			<div class="panel panel-default spacer">
+				<div class="panel-heading"><strong>Stages encadrés</strong></div>
+				<table class="table table-striped">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Sujet</th>
+							<th>Étudiant</th>
+							<th>Entreprise</th>
+							<th>Période</th>
+							<th>Statut</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:if="${#lists.isEmpty(stagesEncadres)}">
+							<td colspan="7" class="text-center text-muted">Aucun stage encadré.</td>
+						</tr>
+						<tr th:each="s : ${stagesEncadres}">
+							<td th:text="${s.id}"></td>
+							<td th:text="${s.sujet}"></td>
+							<td th:text="${s.etudiant.nomComplet}"></td>
+							<td th:text="${s.entreprise.raisonSociale}"></td>
+							<td>
+								<span th:text="${#dates.format(s.dateDebut, 'yyyy-MM-dd')}"></span>
+								&rarr;
+								<span th:text="${#dates.format(s.dateFin, 'yyyy-MM-dd')}"></span>
+							</td>
+							<td><span class="label label-info" th:text="${s.statut.libelle}"></span></td>
+							<td>
+								<a class="btn btn-xs btn-primary"
+									th:href="@{/espace-enseignant/stage/{id}(id=${s.id}, enseignantId=${enseignantId})}">
+									Gérer le suivi
+								</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

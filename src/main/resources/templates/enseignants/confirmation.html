@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Confirmation Enseignant</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container spacer">
+			<div class="col-md-6 col-md-offset-3">
+				<div class="panel panel-success">
+					<div class="panel-heading">Confirmation d'enregistrement</div>
+					<div class="panel-body">
+						<div class="form-group">
+							<label>ID :</label> <span th:text="${enseignant.id}"></span>
+						</div>
+						<div class="form-group">
+							<label>Nom :</label> <span th:text="${enseignant.nom}"></span>
+						</div>
+						<div class="form-group">
+							<label>Prénom :</label> <span th:text="${enseignant.prenom}"></span>
+						</div>
+						<div class="form-group">
+							<label>Email :</label> <span th:text="${enseignant.email}"></span>
+						</div>
+						<div class="form-group">
+							<label>Grade :</label> <span th:text="${enseignant.grade}"></span>
+						</div>
+						<div class="form-group">
+							<label>Département :</label> <span th:text="${enseignant.departement}"></span>
+						</div>
+						<a class="btn btn-primary" th:href="@{/enseignant/index}">Liste des enseignants</a>
+						<a class="btn btn-default" th:href="@{/enseignant/form}">Ajouter un autre</a>
+					</div>
+					<div class="panel-footer">---- Gestion des enseignants ----</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>
