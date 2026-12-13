@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Liste des Stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<h3>Gestion des stages</h3>
+			<form th:action="@{/stage/index}" method="get">
+				<div class="row">
+					<div class="col-md-4">
+						<div class="form-group">
+							<label>Mot Clé (sujet) :</label>
+							<input class="form-control" type="text" name="motCle" th:value="${motCle}" />
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label>Filtrer par statut :</label><br />
+							<label class="radio-inline">
+								<input type="radio" name="statut" value="TOUS"
+									th:checked="${statut == 'TOUS'}" /> Tous
+							</label>
+							<label class="radio-inline" th:each="st : ${statuts}">
+								<input type="radio" name="statut" th:value="${st.name()}"
+									th:checked="${statut == st.name()}" />
+								<span th:text="${st.libelle}"></span>
+							</label>
+						</div>
+						<div class="checkbox">
+							<label>
+								<input type="checkbox" name="sansEncadrant" value="true"
+									th:checked="${sansEncadrant}" />
+								Uniquement les propositions sans encadrant
+							</label>
+						</div>
+					</div>
+					<div class="col-md-2" style="padding-top: 24px;">
+						<button class="btn btn-primary btn-block" type="submit">Chercher</button>
+					</div>
+				</div>
+			</form>
+		</div>
+
+		<div class="container spacer">
+			<table class="table table-striped">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Sujet</th>
+						<th>Étudiant</th>
+						<th>Entreprise</th>
+						<th>Encadrant</th>
+						<th>Période</th>
+						<th>Statut</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:if="${#lists.isEmpty(pageStages.content)}">
+						<td colspan="8" class="text-center text-muted">Aucun stage trouvé.</td>
+					</tr>
+					<tr th:each="s : ${pageStages.content}">
+						<td th:text="${s.id}"></td>
+						<td th:text="${s.sujet}"></td>
+						<td th:text="${s.etudiant != null ? s.etudiant.nomComplet : '-'}"></td>
+						<td th:text="${s.entreprise != null ? s.entreprise.raisonSociale : '-'}"></td>
+						<td th:text="${s.encadrant != null ? s.encadrant.nomComplet : 'Non affecté'}"></td>
+						<td>
+							<span th:text="${#dates.format(s.dateDebut, 'yyyy-MM-dd')}"></span>
+							&rarr;
+							<span th:text="${#dates.format(s.dateFin, 'yyyy-MM-dd')}"></span>
+						</td>
+						<td>
+							<span class="label label-info" th:text="${s.statut.libelle}"></span>
+						</td>
+						<td>
+							<a class="btn btn-xs btn-info btn-action"
+								th:href="@{/stage/details(id=${s.id})}">Détails</a>
+							<a class="btn btn-xs btn-primary btn-action"
+								th:if="${s.statut.name() == 'PROPOSE' or s.statut.name() == 'EN_COURS'}"
+								th:href="@{/stage/affecter(id=${s.id})}">Affecter encadrant</a>
+							<a class="btn btn-xs btn-danger btn-action"
+								th:if="${s.statut.name() == 'PROPOSE' or s.statut.name() == 'EN_COURS' or s.statut.name() == 'TERMINE'}"
+								onclick="return confirm('Confirmez-vous l\'annulation de ce stage ?')"
+								th:href="@{/stage/annuler(id=${s.id})}">Annuler</a>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="container">
+			<ul class="nav nav-pills">
+				<li th:each="p : ${pages}" th:class="${p == pageCourante} ? 'active' : ''">
+					<a th:text="${p}"
+						th:href="@{/stage/index(page=${p}, motCle=${motCle}, statut=${statut}, sansEncadrant=${sansEncadrant})}"></a>
+				</li>
+			</ul>
+		</div>
+	</div>
+</body>
+</html>

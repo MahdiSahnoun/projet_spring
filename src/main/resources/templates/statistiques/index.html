@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Statistiques des Stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container spacer">
+			<h3>Statistiques globales des stages</h3>
+
+			<div class="row spacer">
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value" th:text="${stats.nombreTotalStages}">0</div>
+						<div>Total des stages</div>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value" th:text="${stats.nombrePropositionsSansEncadrant}">0</div>
+						<div>Propositions sans encadrant</div>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value" th:text="${stats.nombreStagesEnRetard}">0</div>
+						<div>Stages en retard</div>
+					</div>
+				</div>
+				<div class="col-md-3 col-sm-6">
+					<div class="stat-card text-center">
+						<div class="stat-value"
+							th:text="${#numbers.formatDecimal(stats.tauxEtapesValidees, 1, 1) + '%'}">0%</div>
+						<div>Taux d'étapes validées</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row spacer">
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Stages par statut</strong></div>
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>Statut</th>
+									<th>Nombre</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="entry : ${stats.nombreStagesParStatut}">
+									<td th:text="${entry.key.libelle}"></td>
+									<td th:text="${entry.value}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Stages par entreprise</strong></div>
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>Entreprise</th>
+									<th>Nombre</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#maps.isEmpty(stats.nombreStagesParEntreprise)}">
+									<td colspan="2" class="text-muted text-center">Aucune donnée</td>
+								</tr>
+								<tr th:each="entry : ${stats.nombreStagesParEntreprise}">
+									<td th:text="${entry.key}"></td>
+									<td th:text="${entry.value}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Stages par encadrant</strong></div>
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>Encadrant</th>
+									<th>Nombre</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#maps.isEmpty(stats.nombreStagesParEncadrant)}">
+									<td colspan="2" class="text-muted text-center">Aucune donnée</td>
+								</tr>
+								<tr th:each="entry : ${stats.nombreStagesParEncadrant}">
+									<td th:text="${entry.key}"></td>
+									<td th:text="${entry.value}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

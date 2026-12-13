@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Modifier une Réunion</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<div class="col-md-6 col-sm-8 col-xs-12 spacer col-md-offset-3">
+				<div class="panel panel-default">
+					<div class="panel-heading">Modifier la réunion de suivi</div>
+					<div class="panel-body">
+						<form th:action="@{/espace-enseignant/reunion/{id}/update(id=${reunion.id})}"
+							method="post" th:object="${reunion}">
+							<input type="hidden" name="stageId" th:value="${stageId}" />
+							<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+							<div class="form-group">
+								<label class="control-label">Date et heure</label>
+								<input class="form-control" type="datetime-local"
+									name="dateReunion"
+									th:value="${reunion.dateReunion != null ? #dates.format(reunion.dateReunion, 'yyyy-MM-dd''T''HH:mm') : ''}" />
+								<span class="red" th:errors="*{dateReunion}"></span>
+							</div>
+							<div class="form-group">
+								<label class="control-label">Mode</label>
+								<select class="form-control" th:field="*{modeReunion}">
+									<option th:each="m : ${modesReunion}" th:value="${m}" th:text="${m}"></option>
+								</select>
+								<span class="red" th:errors="*{modeReunion}"></span>
+							</div>
+							<div class="form-group">
+								<label class="control-label">Lieu ou lien</label>
+								<input class="form-control" type="text" th:field="*{lieuOuLien}" />
+								<span class="red" th:errors="*{lieuOuLien}"></span>
+							</div>
+							<div class="form-group">
+								<label class="control-label">Ordre du jour</label>
+								<textarea class="form-control" rows="3" th:field="*{ordreDuJour}"></textarea>
+								<span class="red" th:errors="*{ordreDuJour}"></span>
+							</div>
+							<button class="btn btn-primary" type="submit">Enregistrer</button>
+							<a class="btn btn-default"
+								th:href="@{/espace-enseignant/stage/{id}(id=${stageId}, enseignantId=${enseignantId})}">Annuler</a>
+						</form>
+					</div>
+					<div class="panel-footer">---- Espace Enseignant ----</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

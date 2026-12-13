@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Suivi du Stage - Enseignant</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container spacer">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<strong>Stage : <span th:text="${stage.sujet}"></span></strong>
+					<span class="label label-info pull-right" th:text="${stage.statut.libelle}"></span>
+				</div>
+				<div class="panel-body">
+					<p><strong>Étudiant :</strong> <span th:text="${stage.etudiant.nomComplet}"></span></p>
+					<p><strong>Entreprise :</strong> <span th:text="${stage.entreprise.raisonSociale}"></span></p>
+					<p><strong>Description :</strong> <span th:text="${stage.description} ?: '-'"></span></p>
+					<a class="btn btn-default btn-sm"
+						th:href="@{/espace-enseignant(enseignantId=${enseignantId})}">Retour à mon espace</a>
+					<form style="display: inline;"
+						th:if="${stage.statut.name() == 'TERMINE'}"
+						th:action="@{/espace-enseignant/stage/{id}/valider(id=${stage.id})}" method="post">
+						<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+						<button class="btn btn-success btn-sm" type="submit">Valider le stage définitivement</button>
+					</form>
+				</div>
+			</div>
+
+			<div class="panel panel-default">
+				<div class="panel-heading"><strong>Étapes de progression</strong></div>
+				<div class="panel-body">
+					<table class="table table-striped">
+						<thead>
+							<tr>
+								<th>Ordre</th>
+								<th>Étape</th>
+								<th>Statut</th>
+								<th>Commentaire</th>
+								<th>Décision encadrant</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="et : ${etapes}">
+								<td th:text="${et.ordre}"></td>
+								<td th:text="${et.typeEtape.libelle}"></td>
+								<td><span class="label label-default" th:text="${et.statut}"></span></td>
+								<td th:text="${et.commentaireEncadrant} ?: '-'"></td>
+								<td>
+									<div th:if="${et.statut.name() == 'SOUMISE' and stage.statut.name() == 'EN_COURS'}">
+										<form class="form-inline" style="display: inline;"
+											th:action="@{/espace-enseignant/etape/{id}/valider(id=${et.id})}" method="post">
+											<input type="hidden" name="stageId" th:value="${stage.id}" />
+											<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+											<input class="form-control input-sm" type="text" name="commentaire"
+												placeholder="Commentaire (optionnel)" />
+											<button class="btn btn-xs btn-success" type="submit">Valider</button>
+										</form>
+										<form class="form-inline" style="display: inline; margin-left: 4px;"
+											th:action="@{/espace-enseignant/etape/{id}/reviser(id=${et.id})}" method="post">
+											<input type="hidden" name="stageId" th:value="${stage.id}" />
+											<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+											<input class="form-control input-sm" type="text" name="commentaire"
+												placeholder="Motif de révision" required="required" />
+											<button class="btn btn-xs btn-warning" type="submit">Demander révision</button>
+										</form>
+									</div>
+									<span th:if="${et.statut.name() != 'SOUMISE'}" class="text-muted">-</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Planifier une réunion de suivi</strong></div>
+						<div class="panel-body">
+							<form th:action="@{/espace-enseignant/stage/{id}/reunion/planifier(id=${stage.id})}"
+								method="post" th:object="${nouvelleReunion}">
+								<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+								<div class="form-group">
+									<label class="control-label">Date et heure</label>
+									<input class="form-control" type="datetime-local" th:field="*{dateReunion}" />
+									<span class="red" th:errors="*{dateReunion}"></span>
+								</div>
+								<div class="form-group">
+									<label class="control-label">Mode</label>
+									<select class="form-control" th:field="*{modeReunion}">
+										<option th:each="m : ${modesReunion}" th:value="${m}" th:text="${m}"></option>
+									</select>
+									<span class="red" th:errors="*{modeReunion}"></span>
+								</div>
+								<div class="form-group">
+									<label class="control-label">Lieu ou lien</label>
+									<input class="form-control" type="text" th:field="*{lieuOuLien}" />
+									<span class="red" th:errors="*{lieuOuLien}"></span>
+								</div>
+								<div class="form-group">
+									<label class="control-label">Ordre du jour</label>
+									<textarea class="form-control" rows="2" th:field="*{ordreDuJour}"></textarea>
+									<span class="red" th:errors="*{ordreDuJour}"></span>
+								</div>
+								<button class="btn btn-primary btn-sm" type="submit">Planifier</button>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Ajouter une observation / recommandation</strong></div>
+						<div class="panel-body">
+							<form th:action="@{/espace-enseignant/stage/{id}/observation/ajouter(id=${stage.id})}"
+								method="post" th:object="${nouvelleObservation}">
+								<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+								<div class="form-group">
+									<label class="control-label">Type</label>
+									<select class="form-control" th:field="*{typeObservation}">
+										<option th:each="t : ${typesObservation}" th:value="${t}" th:text="${t}"></option>
+									</select>
+									<span class="red" th:errors="*{typeObservation}"></span>
+								</div>
+								<div class="form-group">
+									<label class="control-label">Réunion associée (optionnel)</label>
+									<select class="form-control" name="reunionId">
+										<option value="">-- Aucune --</option>
+										<option th:each="r : ${reunions}" th:value="${r.id}"
+											th:text="${#dates.format(r.dateReunion, 'yyyy-MM-dd HH:mm') + ' - ' + r.ordreDuJour}">
+										</option>
+									</select>
+								</div>
+								<div class="form-group">
+									<label class="control-label">Contenu</label>
+									<textarea class="form-control" rows="3" th:field="*{contenu}"></textarea>
+									<span class="red" th:errors="*{contenu}"></span>
+								</div>
+								<button class="btn btn-primary btn-sm" type="submit">Ajouter</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="panel panel-default">
+				<div class="panel-heading"><strong>Réunions de suivi</strong></div>
+				<div class="panel-body">
+					<p th:if="${#lists.isEmpty(reunions)}" class="text-muted">Aucune réunion enregistrée.</p>
+					<table class="table table-striped" th:if="${!#lists.isEmpty(reunions)}">
+						<thead>
+							<tr>
+								<th>Date</th>
+								<th>Mode</th>
+								<th>Lieu / Lien</th>
+								<th>Ordre du jour</th>
+								<th>Statut</th>
+								<th>Compte rendu / Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="r : ${reunions}">
+								<td th:text="${#dates.format(r.dateReunion, 'yyyy-MM-dd HH:mm')}"></td>
+								<td th:text="${r.modeReunion}"></td>
+								<td th:text="${r.lieuOuLien} ?: '-'"></td>
+								<td th:text="${r.ordreDuJour}"></td>
+								<td><span class="label label-default" th:text="${r.statut}"></span></td>
+								<td>
+									<div th:if="${r.compteRendu != null}" th:text="${r.compteRendu}"></div>
+									<div th:if="${r.statut.name() == 'PLANIFIEE'}">
+										<a class="btn btn-xs btn-warning btn-action"
+											th:href="@{/espace-enseignant/reunion/{id}/edit(id=${r.id}, stageId=${stage.id}, enseignantId=${enseignantId})}">
+											Modifier
+										</a>
+										<form style="display: inline;"
+											th:action="@{/espace-enseignant/reunion/{id}/annuler(id=${r.id})}" method="post">
+											<input type="hidden" name="stageId" th:value="${stage.id}" />
+											<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+											<button class="btn btn-xs btn-danger btn-action" type="submit">Annuler</button>
+										</form>
+										<form class="form-inline" style="margin-top: 6px;"
+											th:action="@{/espace-enseignant/reunion/{id}/compte-rendu(id=${r.id})}" method="post">
+											<input type="hidden" name="stageId" th:value="${stage.id}" />
+											<input type="hidden" name="enseignantId" th:value="${enseignantId}" />
+											<input class="form-control input-sm" type="text" name="compteRendu"
+												placeholder="Saisir le compte rendu" required="required" />
+											<button class="btn btn-xs btn-success" type="submit">Enregistrer CR</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Déclarations d'avancement</strong></div>
+						<div class="panel-body">
+							<p th:if="${#lists.isEmpty(declarations)}" class="text-muted">Aucune déclaration.</p>
+							<ul class="list-group" th:if="${!#lists.isEmpty(declarations)}">
+								<li class="list-group-item" th:each="d : ${declarations}">
+									<strong th:text="${d.pourcentageAvancement + '%'}"></strong>
+									<small th:text="${#dates.format(d.dateDeclaration, 'yyyy-MM-dd')}"></small>
+									<p th:text="${d.description}"></p>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Livrables déposés</strong></div>
+						<div class="panel-body">
+							<p th:if="${#lists.isEmpty(livrables)}" class="text-muted">Aucun livrable.</p>
+							<ul class="list-group" th:if="${!#lists.isEmpty(livrables)}">
+								<li class="list-group-item" th:each="l : ${livrables}">
+									<strong th:text="${l.titre}"></strong><br />
+									<a th:href="${l.lien}" target="_blank" th:text="${l.lien}"></a>
+									<p th:text="${l.description}"></p>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Historique des observations</strong></div>
+						<div class="panel-body">
+							<p th:if="${#lists.isEmpty(observations)}" class="text-muted">Aucune observation.</p>
+							<ul class="list-group" th:if="${!#lists.isEmpty(observations)}">
+								<li class="list-group-item" th:each="o : ${observations}">
+									<span class="label label-primary" th:text="${o.typeObservation}"></span>
+									<small th:text="${#dates.format(o.dateObservation, 'yyyy-MM-dd HH:mm')}"></small>
+									<p th:text="${o.contenu}"></p>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

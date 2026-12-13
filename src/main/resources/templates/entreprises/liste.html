@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Liste des Entreprises</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<h3>Liste des entreprises d'accueil</h3>
+			<div class="row">
+				<div class="col-md-8">
+					<form class="form-inline" th:action="@{/entreprise/index}" method="get">
+						<div class="form-group">
+							<label>Mot Clé (raison sociale) :</label>
+							<input class="form-control" type="text" name="motCle" th:value="${motCle}" />
+						</div>
+						<button class="btn btn-primary" type="submit">Chercher</button>
+					</form>
+				</div>
+				<div class="col-md-4 text-right">
+					<a class="btn btn-success" th:href="@{/entreprise/form}">+ Nouvelle entreprise</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="container spacer">
+			<table class="table table-striped">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Raison Sociale</th>
+						<th>Secteur</th>
+						<th>Adresse</th>
+						<th>Téléphone</th>
+						<th>Email Contact</th>
+						<th colspan="2">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:if="${#lists.isEmpty(pageEntreprises.content)}">
+						<td colspan="8" class="text-center text-muted">Aucune entreprise trouvée.</td>
+					</tr>
+					<tr th:each="e : ${pageEntreprises.content}">
+						<td th:text="${e.id}"></td>
+						<td th:text="${e.raisonSociale}"></td>
+						<td th:text="${e.secteurActivite}"></td>
+						<td th:text="${e.adresse}"></td>
+						<td th:text="${e.telephone}"></td>
+						<td th:text="${e.emailContact}"></td>
+						<td><a class="btn btn-xs btn-warning"
+							th:href="@{/entreprise/edit(id=${e.id})}">Editer</a></td>
+						<td><a class="btn btn-xs btn-danger"
+							onclick="return confirm('Confirmez-vous la suppression de cette entreprise ?')"
+							th:href="@{/entreprise/delete(id=${e.id},page=${pageCourante},motCle=${motCle})}">Supprimer</a></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="container">
+			<ul class="nav nav-pills">
+				<li th:each="p : ${pages}" th:class="${p == pageCourante} ? 'active' : ''">
+					<a th:text="${p}" th:href="@{/entreprise/index(page=${p}, motCle=${motCle})}"></a>
+				</li>
+			</ul>
+		</div>
+	</div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Édition Étudiant</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<div class="col-md-6 col-sm-8 col-xs-12 spacer col-md-offset-3">
+				<div class="panel panel-default">
+					<div class="panel-heading">Modification d'un étudiant</div>
+					<div class="panel-body">
+						<form th:action="@{/etudiant/update}" method="post" th:object="${etudiant}">
+							<div class="form-group">
+								<label class="control-label">ID</label>
+								<input class="form-control" type="text" th:field="*{id}" readonly="readonly" />
+							</div>
+							<div class="form-group">
+								<label class="control-label">Matricule</label>
+								<input class="form-control" type="text" th:field="*{matricule}" />
+								<span class="red" th:errors="*{matricule}"></span>
+							</div>
+							<div class="form-group">
+								<label class="control-label">Nom</label>
+								<input class="form-control" type="text" th:field="*{nom}" />
+								<span class="red" th:errors="*{nom}"></span>
+							</div>
+							<div class="form-group">
+								<label class="control-label">Prénom</label>
+								<input class="form-control" type="text" th:field="*{prenom}" />
+								<span class="red" th:errors="*{prenom}"></span>
+							</div>
+							<div class="form-group">
+								<label class="control-label">Email</label>
+								<input class="form-control" type="email" th:field="*{email}" />
+								<span class="red" th:errors="*{email}"></span>
+							</div>
+							<div class="form-group">
+								<label class="control-label">Niveau</label>
+								<input class="form-control" type="text" th:field="*{niveau}" />
+								<span class="red" th:errors="*{niveau}"></span>
+							</div>
+							<div>
+								<button class="btn btn-primary" type="submit">Enregistrer</button>
+								<a class="btn btn-default" th:href="@{/etudiant/index}">Annuler</a>
+							</div>
+						</form>
+					</div>
+					<div class="panel-footer">---- Gestion des étudiants ----</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>
