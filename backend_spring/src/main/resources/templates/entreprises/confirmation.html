@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Confirmation Entreprise</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container spacer">
+			<div class="col-md-6 col-md-offset-3">
+				<div class="panel panel-success">
+					<div class="panel-heading">Confirmation d'enregistrement</div>
+					<div class="panel-body">
+						<div class="form-group">
+							<label>ID :</label> <span th:text="${entreprise.id}"></span>
+						</div>
+						<div class="form-group">
+							<label>Raison sociale :</label> <span th:text="${entreprise.raisonSociale}"></span>
+						</div>
+						<div class="form-group">
+							<label>Secteur d'activité :</label> <span th:text="${entreprise.secteurActivite}"></span>
+						</div>
+						<div class="form-group">
+							<label>Adresse :</label> <span th:text="${entreprise.adresse}"></span>
+						</div>
+						<div class="form-group">
+							<label>Téléphone :</label> <span th:text="${entreprise.telephone}"></span>
+						</div>
+						<div class="form-group">
+							<label>Email de contact :</label> <span th:text="${entreprise.emailContact}"></span>
+						</div>
+						<a class="btn btn-primary" th:href="@{/entreprise/index}">Liste des entreprises</a>
+						<a class="btn btn-default" th:href="@{/entreprise/form}">Ajouter une autre</a>
+					</div>
+					<div class="panel-footer">---- Gestion des entreprises ----</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

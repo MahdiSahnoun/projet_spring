@@ -1,0 +1,46 @@
+.red {
+	color: red;
+}
+
+.spacer {
+	margin-top: 25px;
+}
+
+body {
+	padding-bottom: 70px;
+}
+
+.page-footer {
+	margin-top: 40px;
+	padding: 15px 0;
+	border-top: 1px solid #eee;
+	color: #777;
+	text-align: center;
+}
+
+.stat-card {
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	padding: 15px;
+	margin-bottom: 15px;
+	background-color: #f9f9f9;
+}
+
+.stat-card .stat-value {
+	font-size: 28px;
+	font-weight: bold;
+	color: #337ab7;
+}
+
+.badge-statut {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 3px;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.btn-action {
+	margin-right: 4px;
+	margin-bottom: 4px;
+}

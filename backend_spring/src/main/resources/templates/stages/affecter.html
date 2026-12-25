@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Affecter un Encadrant</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container">
+			<div class="col-md-6 col-sm-8 col-xs-12 spacer col-md-offset-3">
+				<div class="panel panel-default">
+					<div class="panel-heading">Affecter un enseignant encadrant</div>
+					<div class="panel-body">
+						<p><strong>Stage :</strong> <span th:text="${stage.sujet}"></span></p>
+						<p><strong>Étudiant :</strong> <span th:text="${stage.etudiant.nomComplet}"></span></p>
+						<p><strong>Entreprise :</strong> <span th:text="${stage.entreprise.raisonSociale}"></span></p>
+
+						<form th:action="@{/stage/affecter}" method="post">
+							<input type="hidden" name="idStage" th:value="${stage.id}" />
+							<div class="form-group">
+								<label class="control-label">Enseignant encadrant</label>
+								<select class="form-control" name="idEnseignant" required="required">
+									<option th:each="ens : ${enseignants}" th:value="${ens.id}"
+										th:selected="${stage.encadrant != null and stage.encadrant.id == ens.id}"
+										th:text="${ens.nomComplet + ' (' + (ens.departement != null ? ens.departement : '') + ')'}">
+									</option>
+								</select>
+							</div>
+							<button class="btn btn-primary" type="submit">Affecter</button>
+							<a class="btn btn-default" th:href="@{/stage/index}">Annuler</a>
+						</form>
+					</div>
+					<div class="panel-footer">---- Gestion des stages ----</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

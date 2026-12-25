@@ -1,0 +1,50 @@
+<div class="cadre" [class.sans-menu]="!menu()">
+  @if (menu(); as m) {
+    <aside class="menu">
+      <a class="marque" routerLink="/">
+        <img src="favicon.svg" alt="" width="36" height="36" />
+        <span>Suivi des stages</span>
+      </a>
+      <nav [attr.aria-label]="m.titre">
+        <p>{{ m.titre }}</p>
+        @for (lien of m.liens; track lien.route) {
+          <a
+            [routerLink]="lien.route"
+            routerLinkActive="actif"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: lien.route === '/admin' }"
+            >{{ lien.texte }}</a
+          >
+        }
+      </nav>
+      <div class="pied-menu">
+        <p>{{ session.compte()?.nomComplet }}</p>
+        <a [href]="adresseSsr">Version Thymeleaf</a>
+        <button type="button" (click)="deconnecter()">Se déconnecter</button>
+      </div>
+    </aside>
+  }
+  <main><router-outlet /></main>
+</div>
+
+<div
+  #zoneMessage
+  popover="manual"
+  class="message"
+  [class.erreur]="actions.message()?.erreur"
+  role="status"
+>
+  {{ actions.message()?.texte }}
+</div>
+
+@if (actions.confirmation(); as demande) {
+  <app-modale [titre]="demande.titre" (fermer)="actions.confirmation.set(null)">
+    <p>{{ demande.texte }}</p>
+    <div class="boutons">
+      <button type="button" class="bouton" (click)="actions.confirmation.set(null)">
+        Ne rien changer
+      </button>
+      <button type="button" class="bouton danger" (click)="accepter()">{{ demande.bouton }}</button>
+    </div>
+  </app-modale>
+}

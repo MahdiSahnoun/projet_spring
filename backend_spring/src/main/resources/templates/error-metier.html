@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Erreur</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container spacer">
+			<div class="panel panel-danger">
+				<div class="panel-heading" th:text="${titreErreur} ?: 'Erreur'">Erreur</div>
+				<div class="panel-body">
+					<p th:text="${messageErreur}">Une erreur métier est survenue.</p>
+					<a class="btn btn-primary" th:href="@{/}">Retour à l'accueil</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

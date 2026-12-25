@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Détails du Stage</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container spacer">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<strong>Détails du stage #<span th:text="${stage.id}"></span></strong>
+					<span class="label label-info pull-right" th:text="${stage.statut.libelle}"></span>
+				</div>
+				<div class="panel-body">
+					<p><strong>Sujet :</strong> <span th:text="${stage.sujet}"></span></p>
+					<p><strong>Description :</strong> <span th:text="${stage.description} ?: '-'"></span></p>
+					<p><strong>Période :</strong>
+						<span th:text="${#dates.format(stage.dateDebut, 'yyyy-MM-dd')}"></span>
+						au
+						<span th:text="${#dates.format(stage.dateFin, 'yyyy-MM-dd')}"></span>
+					</p>
+					<p><strong>Étudiant :</strong>
+						<span th:text="${stage.etudiant.nomComplet + ' (' + stage.etudiant.matricule + ')'}"></span>
+					</p>
+					<p><strong>Entreprise :</strong>
+						<span th:text="${stage.entreprise.raisonSociale}"></span>
+					</p>
+					<p><strong>Encadrant :</strong>
+						<span th:text="${stage.encadrant != null ? stage.encadrant.nomComplet : 'Non affecté'}"></span>
+					</p>
+					<a class="btn btn-default btn-sm" th:href="@{/stage/index}">Retour à la liste</a>
+					<a class="btn btn-primary btn-sm"
+						th:if="${stage.statut.name() == 'PROPOSE' or stage.statut.name() == 'EN_COURS'}"
+						th:href="@{/stage/affecter(id=${stage.id})}">Affecter un encadrant</a>
+				</div>
+			</div>
+
+			<div class="panel panel-default">
+				<div class="panel-heading"><strong>Étapes de progression</strong></div>
+				<div class="panel-body">
+					<table class="table table-striped">
+						<thead>
+							<tr>
+								<th>Ordre</th>
+								<th>Étape</th>
+								<th>Statut</th>
+								<th>Date soumission</th>
+								<th>Date validation</th>
+								<th>Commentaire encadrant</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="et : ${etapes}">
+								<td th:text="${et.ordre}"></td>
+								<td th:text="${et.typeEtape.libelle}"></td>
+								<td><span class="label label-default" th:text="${et.statut}"></span></td>
+								<td th:text="${et.dateSoumission != null ? #dates.format(et.dateSoumission, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+								<td th:text="${et.dateValidation != null ? #dates.format(et.dateValidation, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+								<td th:text="${et.commentaireEncadrant} ?: '-'"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Déclarations d'avancement</strong></div>
+						<div class="panel-body">
+							<p th:if="${#lists.isEmpty(declarations)}" class="text-muted">Aucune déclaration.</p>
+							<ul class="list-group" th:if="${!#lists.isEmpty(declarations)}">
+								<li class="list-group-item" th:each="d : ${declarations}">
+									<strong th:text="${d.pourcentageAvancement + '%'}"></strong> -
+									<span th:text="${#dates.format(d.dateDeclaration, 'yyyy-MM-dd HH:mm')}"></span>
+									<p th:text="${d.description}"></p>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Livrables</strong></div>
+						<div class="panel-body">
+							<p th:if="${#lists.isEmpty(livrables)}" class="text-muted">Aucun livrable déposé.</p>
+							<ul class="list-group" th:if="${!#lists.isEmpty(livrables)}">
+								<li class="list-group-item" th:each="l : ${livrables}">
+									<strong th:text="${l.titre}"></strong>
+									(<a th:href="${l.lien}" target="_blank" th:text="${l.lien}"></a>)
+									<div th:if="${l.etape != null}" class="text-muted">
+										Étape : <span th:text="${l.etape.typeEtape.libelle}"></span>
+									</div>
+									<p th:text="${l.description}"></p>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Réunions de suivi</strong></div>
+						<div class="panel-body">
+							<p th:if="${#lists.isEmpty(reunions)}" class="text-muted">Aucune réunion.</p>
+							<ul class="list-group" th:if="${!#lists.isEmpty(reunions)}">
+								<li class="list-group-item" th:each="r : ${reunions}">
+									<strong th:text="${#dates.format(r.dateReunion, 'yyyy-MM-dd HH:mm')}"></strong>
+									(<span th:text="${r.modeReunion}"></span> - <span th:text="${r.statut}"></span>)
+									<div th:text="${r.ordreDuJour}"></div>
+									<div th:if="${r.compteRendu != null}">
+										<em>Compte rendu :</em> <span th:text="${r.compteRendu}"></span>
+									</div>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading"><strong>Observations &amp; Recommandations</strong></div>
+						<div class="panel-body">
+							<p th:if="${#lists.isEmpty(observations)}" class="text-muted">Aucune observation.</p>
+							<ul class="list-group" th:if="${!#lists.isEmpty(observations)}">
+								<li class="list-group-item" th:each="o : ${observations}">
+									<span class="label label-primary" th:text="${o.typeObservation}"></span>
+									<small th:text="${#dates.format(o.dateObservation, 'yyyy-MM-dd HH:mm')}"></small>
+									<p th:text="${o.contenu}"></p>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>
