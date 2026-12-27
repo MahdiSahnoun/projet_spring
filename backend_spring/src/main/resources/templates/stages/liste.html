@@ -92,12 +92,6 @@
 							<a class="lien"
 								th:if="${(s.statut.name() == 'PROPOSE' or s.statut.name() == 'EN_COURS') and s.encadrant == null}"
 								th:href="@{/stage/affecter(id=${s.id})}">Affecter</a>
-							<form th:if="${s.statut.name() == 'PROPOSE' or s.statut.name() == 'EN_COURS' or s.statut.name() == 'TERMINE'}"
-								th:action="@{/stage/annuler}" method="post">
-								<input type="hidden" name="id" th:value="${s.id}" />
-								<button class="lien danger" type="submit"
-									onclick="return confirm('Confirmez-vous l\'annulation de ce stage ?')">Annuler</button>
-							</form>
 						</td>
 					</tr>
 				</tbody>

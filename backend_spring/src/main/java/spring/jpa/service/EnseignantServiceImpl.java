@@ -13,9 +13,11 @@ import spring.jpa.exception.RegleMetierException;
 import spring.jpa.exception.RessourceIntrouvableException;
 import spring.jpa.model.Enseignant;
 import spring.jpa.model.Etudiant;
+import spring.jpa.model.Stage;
 import spring.jpa.model.StatutStage;
 import spring.jpa.repository.EnseignantRepository;
 import spring.jpa.repository.EtudiantRepository;
+import spring.jpa.repository.ObservationRepository;
 import spring.jpa.repository.PersonneRepository;
 import spring.jpa.repository.StageRepository;
 
@@ -34,6 +36,9 @@ public class EnseignantServiceImpl implements IEnseignantService {
 
     @Autowired
     private StageRepository stages;
+
+    @Autowired
+    private ObservationRepository observations;
 
     public Enseignant ajouterEnseignant(Enseignant e) {
         email(e.getEmail());
@@ -55,9 +60,11 @@ public class EnseignantServiceImpl implements IEnseignantService {
 
     public void supprimerEnseignant(Long id) {
         Enseignant e = consulterEnseignant(id);
-        if (stages.existsByEncadrantId(id)) {
-            throw new RegleMetierException(
-                    "Suppression impossible : l'enseignant est (ou a été) encadrant d'au moins un stage.");
+        observations.deleteByAuteurId(id);
+        List<Stage> stagesEncadres = stages.findByEncadrantIdOrderByDateDebutAsc(id);
+        if (!stagesEncadres.isEmpty()) {
+            stages.deleteAll(stagesEncadres);
+            stages.flush();
         }
         repo.delete(e);
     }

@@ -104,17 +104,15 @@ interface Repartition {
         (fermer)="modaleOuverte.set(false)"
       >
         <div class="champ" style="margin-bottom: 16px;">
-          <label for="affectation-stage">Étudiant (stage actif)</label>
+          <label for="affectation-stage">Étudiant sans encadrant</label>
           <select id="affectation-stage" #stageSelect>
             <option value="">Choisir un étudiant…</option>
             @for (st of stagesActifs(); track st.id) {
-              <option [value]="st.id">
-                {{ st.etudiantNom }} — {{ st.sujet }} ({{ st.encadrantNom ?? 'Sans encadrant' }})
-              </option>
+              <option [value]="st.id">{{ st.etudiantNom }} — {{ st.sujet }}</option>
             }
           </select>
           @if (!stagesActifs().length) {
-            <p class="note">Aucun étudiant n’a de stage proposé ou en cours actuellement.</p>
+            <p class="note">Tous les étudiants ayant un stage disposent déjà d’un encadrant.</p>
           }
         </div>
         <div class="champ">
@@ -179,13 +177,9 @@ export class TableauDeBord {
   protected ouvrirAffectation(): void {
     this.modaleOuverte.set(true);
     this.actions.charger(
-      forkJoin([
-        this.api.rechercherStages('', 'PROPOSE', 0, 100),
-        this.api.rechercherStages('', 'EN_COURS', 0, 100),
-        this.api.enseignants.lister(),
-      ]),
-      ([proposes, enCours, enseignants]) => {
-        this.stagesActifs.set([...proposes.content, ...enCours.content]);
+      forkJoin([this.api.propositions(), this.api.enseignants.lister()]),
+      ([propositions, enseignants]) => {
+        this.stagesActifs.set(propositions);
         this.enseignants.set(enseignants);
       },
     );

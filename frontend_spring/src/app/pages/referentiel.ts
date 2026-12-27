@@ -384,9 +384,13 @@ export class Referentiel {
   }
 
   protected supprimer(fiche: Fiche): void {
+    const detail =
+      this.type() === 'entreprises'
+        ? 'Une fiche liée à un stage ne peut pas l’être.'
+        : 'Ses stages associés seront également supprimés.';
     this.actions.confirmer({
       titre: 'Supprimer cette fiche ?',
-      texte: `« ${this.definition().nom(fiche)} » sera supprimé définitivement. Une fiche liée à un stage ne peut pas l’être.`,
+      texte: `« ${this.definition().nom(fiche)} » sera supprimé définitivement. ${detail}`,
       bouton: 'Supprimer',
       accepter: () =>
         this.actions.executer(this.ressource().supprimer(fiche.id), 'Fiche supprimée.', () =>

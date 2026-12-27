@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import spring.jpa.exception.RegleMetierException;
 import spring.jpa.exception.RessourceIntrouvableException;
 import spring.jpa.model.Etudiant;
+import spring.jpa.model.Stage;
 import spring.jpa.repository.EtudiantRepository;
 import spring.jpa.repository.PersonneRepository;
 import spring.jpa.repository.StageRepository;
@@ -53,9 +54,10 @@ public class EtudiantServiceImpl implements IEtudiantService {
 
     public void supprimerEtudiant(Long id) {
         Etudiant e = consulterEtudiant(id);
-        if (stages.existsByEtudiantId(id)) {
-            throw new RegleMetierException(
-                    "Suppression impossible : l'étudiant possède au moins un stage.");
+        List<Stage> stagesEtudiant = stages.findByEtudiantIdOrderByDateCreationDesc(id);
+        if (!stagesEtudiant.isEmpty()) {
+            stages.deleteAll(stagesEtudiant);
+            stages.flush();
         }
         repo.delete(e);
     }

@@ -99,12 +99,6 @@ import { Affectation } from './affectation';
                       <span>Affecter</span>
                     </button>
                   }
-                  @if (s.statut !== 'VALIDE' && s.statut !== 'ANNULE') {
-                    <button type="button" class="lien danger" (click)="annuler(s)">
-                      <app-icone nom="fermer" [taille]="15" />
-                      <span>Annuler</span>
-                    </button>
-                  }
                 </td>
               </tr>
             } @empty {
@@ -204,17 +198,5 @@ export class Stages {
       },
       () => this.erreur.set(true),
     );
-  }
-
-  protected annuler(stage: Stage): void {
-    this.actions.confirmer({
-      titre: 'Annuler ce stage ?',
-      texte: `Le stage « ${stage.sujet} » de ${stage.etudiantNom} sera clôturé et ses réunions planifiées annulées. Cette action est définitive.`,
-      bouton: 'Annuler le stage',
-      accepter: () =>
-        this.actions.executer(this.api.annulerStage(stage.id), 'Stage annulé.', () =>
-          this.charger(this.page()!.number),
-        ),
-    });
   }
 }
