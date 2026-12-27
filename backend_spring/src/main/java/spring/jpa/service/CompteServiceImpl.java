@@ -35,9 +35,13 @@ public class CompteServiceImpl implements ICompteService {
     private final PasswordEncoder encodeur;
     private final SessionRegistry sessions;
 
-    public CompteServiceImpl(IEtudiantService etudiants, IEnseignantService enseignants,
-                             PersonneRepository personnes, AdministrateurRepository administrateurs,
-                             PasswordEncoder encodeur, SessionRegistry sessions) {
+    public CompteServiceImpl(
+            IEtudiantService etudiants,
+            IEnseignantService enseignants,
+            PersonneRepository personnes,
+            AdministrateurRepository administrateurs,
+            PasswordEncoder encodeur,
+            SessionRegistry sessions) {
         this.etudiants = etudiants;
         this.enseignants = enseignants;
         this.personnes = personnes;
@@ -105,16 +109,21 @@ public class CompteServiceImpl implements ICompteService {
 
     private void mettreAJourAcces(Personne personne, String ancienEmail, String motDePasse) {
         boolean nouveau = motDePasse != null && !motDePasse.isBlank();
-        if (nouveau) personne.setMotDePasseHache(hacher(motDePasse));
-        if (nouveau || !ancienEmail.equals(personne.getEmail())) fermerSessions(personne.getId());
+        if (nouveau) {
+            personne.setMotDePasseHache(hacher(motDePasse));
+        }
+        if (nouveau || !ancienEmail.equals(personne.getEmail())) {
+            fermerSessions(personne.getId());
+        }
     }
 
     private String hacher(String motDePasse) {
         VerificationsMetier.verifierTexteRenseigne(motDePasse, "mot de passe");
         if (motDePasse.length() < LONGUEUR_MIN
                 || motDePasse.getBytes(StandardCharsets.UTF_8).length > OCTETS_MAX) {
-            throw new RegleMetierException("Le mot de passe doit contenir entre " + LONGUEUR_MIN
-                    + " et " + OCTETS_MAX + " caractères.");
+            throw new RegleMetierException(
+                    "Le mot de passe doit contenir entre " + LONGUEUR_MIN
+                            + " et " + OCTETS_MAX + " caractères.");
         }
         return encodeur.encode(motDePasse);
     }
