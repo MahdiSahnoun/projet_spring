@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Mes stagiaires - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<div>
+				<h1>Mes stagiaires</h1>
+				<p th:if="${enseignant != null}">
+					<strong th:text="${enseignant.nomComplet}"></strong>
+					(<span th:text="${enseignant.grade}"></span> — <span th:text="${enseignant.departement}"></span>)
+				</p>
+			</div>
+		</header>
+
+		<div th:if="${enseignant != null}">
+			<div class="colonnes deux">
+				<section class="bloc">
+					<h2>Étudiants affectés (stages actifs)</h2>
+					<div class="etat-vide" th:if="${#lists.isEmpty(etudiantsAffectes)}">
+						<strong>Aucun étudiant affecté</strong>
+						<p>Les étudiants dont vous encadrez un stage actif apparaîtront ici.</p>
+					</div>
+					<div class="tableau" style="border: 0; box-shadow: none;" th:if="${!#lists.isEmpty(etudiantsAffectes)}">
+						<table>
+							<thead>
+								<tr>
+									<th>Matricule</th>
+									<th>Nom complet</th>
+									<th>Email</th>
+									<th>Niveau</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="et : ${etudiantsAffectes}">
+									<td><span class="tag-meta" th:text="${et.matricule}"></span></td>
+									<td class="cellule-principale" th:text="${et.nomComplet}"></td>
+									<td class="cellule-secondaire" th:text="${et.email}"></td>
+									<td class="cellule-secondaire" th:text="${et.niveau}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="bloc">
+					<h2>Réunions à venir</h2>
+					<div class="etat-vide" th:if="${#lists.isEmpty(reunionsAVenir)}">
+						<strong>Aucune réunion planifiée</strong>
+						<p>Ouvrez un stage en cours pour planifier un point de suivi.</p>
+					</div>
+					<article class="rendez-vous" th:each="r : ${reunionsAVenir}">
+						<time th:text="${#dates.format(r.dateReunion, 'yyyy-MM-dd HH:mm')}"></time>
+						<p>
+							<strong th:text="${r.stage.sujet}"></strong> —
+							<span th:text="${r.modeReunion}"></span>
+						</p>
+						<p th:text="${r.ordreDuJour}"></p>
+					</article>
+				</section>
+			</div>
+
+			<section class="bloc">
+				<h2>Stages encadrés</h2>
+				<div class="etat-vide" th:if="${#lists.isEmpty(stagesEncadres)}">
+					<strong>Aucun stage encadré</strong>
+					<p>Les stages qui vous seront confiés apparaîtront dans ce tableau.</p>
+				</div>
+				<div class="tableau" style="border: 0; box-shadow: none;" th:if="${!#lists.isEmpty(stagesEncadres)}">
+					<table>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Sujet</th>
+								<th>Étudiant</th>
+								<th>Entreprise</th>
+								<th>Période</th>
+								<th>Statut</th>
+								<th class="actions">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="s : ${stagesEncadres}">
+								<td><span class="id-badge" th:text="'#' + ${s.id}"></span></td>
+								<td class="cellule-principale" th:text="${s.sujet}"></td>
+								<td th:text="${s.etudiant.nomComplet}"></td>
+								<td class="cellule-secondaire" th:text="${s.entreprise.raisonSociale}"></td>
+								<td class="date cellule-secondaire">
+									<span th:text="${#dates.format(s.dateDebut, 'yyyy-MM-dd')}"></span>
+									&rarr;
+									<span th:text="${#dates.format(s.dateFin, 'yyyy-MM-dd')}"></span>
+								</td>
+								<td>
+									<span class="statut" th:attr="data-statut=${s.statut.name()}" th:text="${s.statut.libelle}"></span>
+								</td>
+								<td class="actions">
+									<a class="lien" th:href="@{/espace-enseignant/stage/{id}(id=${s.id})}">Gérer le suivi</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</div>
+	</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<div class="cadre" [class.sans-menu]="!menu()">
+  @if (menu(); as m) {
+    <aside class="menu">
+      <div class="menu-entete">
+        <a class="marque" routerLink="/">
+          <img src="favicon.svg" alt="" width="36" height="36" />
+          <span>Suivi des stages</span>
+        </a>
+      </div>
+
+      <nav [attr.aria-label]="m.titre">
+        <p>{{ m.titre }}</p>
+        @for (lien of m.liens; track lien.route) {
+          <a
+            [routerLink]="lien.route"
+            routerLinkActive="actif"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: lien.route === '/admin' }"
+          >
+            <app-icone [nom]="lien.icone" [taille]="18" />
+            <span>{{ lien.texte }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="pied-menu">
+        @if (session.compte(); as compte) {
+          <div class="profil-menu">
+            <span class="avatar" aria-hidden="true">{{ initiales() }}</span>
+            <div class="profil-menu-nom">
+              <strong>{{ compte.nomComplet }}</strong>
+              <span>{{ roleLibelle() }}</span>
+            </div>
+          </div>
+        }
+        <button
+          type="button"
+          (click)="theme.basculer()"
+          [attr.aria-label]="theme.estSombre() ? 'Passer au mode clair' : 'Passer au mode sombre'"
+        >
+          <app-icone [nom]="theme.estSombre() ? 'soleil' : 'lune'" [taille]="18" />
+          <span>{{ theme.estSombre() ? 'Mode clair' : 'Mode sombre' }}</span>
+        </button>
+        <a [href]="adresseSsr">
+          <app-icone nom="externe" [taille]="18" />
+          <span>Version Thymeleaf</span>
+        </a>
+        <button type="button" (click)="deconnecter()">
+          <app-icone nom="sortie" [taille]="18" />
+          <span>Se déconnecter</span>
+        </button>
+      </div>
+    </aside>
+  }
+  <main><router-outlet /></main>
+</div>
+
+<div
+  #zoneMessage
+  popover="manual"
+  class="message"
+  [class.erreur]="actions.message()?.erreur"
+  role="status"
+>
+  @if (actions.message(); as msg) {
+    <app-icone [nom]="msg.erreur ? 'alerte' : 'verifier'" [taille]="18" />
+    <span>{{ msg.texte }}</span>
+    <button
+      type="button"
+      class="message-fermer"
+      aria-label="Fermer la notification"
+      (click)="fermerMessage()"
+    >
+      <app-icone nom="fermer" [taille]="14" />
+    </button>
+  }
+</div>
+
+@if (actions.confirmation(); as demande) {
+  <app-modale [titre]="demande.titre" (fermer)="actions.confirmation.set(null)">
+    <p>{{ demande.texte }}</p>
+    <div class="boutons">
+      <button type="button" class="bouton" (click)="actions.confirmation.set(null)">
+        Ne rien changer
+      </button>
+      <button type="button" class="bouton danger" (click)="accepter()">{{ demande.bouton }}</button>
+    </div>
+  </app-modale>
+}

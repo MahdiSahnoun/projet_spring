@@ -1,0 +1,615 @@
+% Rapport de mini-projet Spring Boot : Gestion des stages et du suivi des étudiants
+% Compilation : pdflatex rapport.tex (deux fois, pour le sommaire et les renvois)
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true,SmallCapsFigTabCaptions=false}
+\usepackage[a4paper,margin=18mm,bottom=20mm]{geometry}
+\usepackage{graphicx,xcolor}
+\usepackage{array,longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[skins]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Couleurs et réglages ----------
+\definecolor{sarcelle}{HTML}{0B6E75}
+\definecolor{menthe}{HTML}{BFEEE5}
+\definecolor{nuit}{HTML}{0D2F29}
+\definecolor{ocre}{HTML}{C69327}
+\definecolor{filetgris}{HTML}{D5DEDB}
+\graphicspath{{images/}}
+\hypersetup{pdftitle={Gestion des stages et du suivi des étudiants},
+  pdfauthor={Aicha Abdennadher, Nassim Mallouli, Mahdi Sahnoun}}
+\newcommand{\largeurdiagramme}{0.70\linewidth} % taille des diagrammes UML
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\emergencystretch=2em
+\setlist[itemize]{label=\textcolor{sarcelle}{\textbullet}}
+\setlist{nosep,leftmargin=1.6em,topsep=2pt}
+\setcounter{tocdepth}{2}
+
+% ---------- Titres ----------
+\titleformat{\section}{\Large\bfseries\color{sarcelle}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 1pt}{2pt}
+\let\ancienappendix\appendix
+\renewcommand{\appendix}{\ancienappendix
+  \titleformat{\section}{\Large\bfseries\color{sarcelle}}{Annexe \thesection{} :}{0.4em}{}}
+
+% ---------- Code ----------
+\newcommand{\code}[1]{\leavevmode{\small\ttfamily\color{nuit}#1}}
+\lstset{basicstyle=\small\ttfamily,backgroundcolor=\color{black!4},frame=none,
+  columns=fullflexible,keepspaces=true,breaklines=true,aboveskip=6pt,belowskip=6pt}
+
+% ---------- Figures placées exactement à leur endroit ----------
+\makeatletter
+\newenvironment{figurefixe}
+  {\par\addvspace{4pt}\noindent\begin{minipage}{\linewidth}\centering
+   \def\@captype{figure}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{0pt}}
+  {\end{minipage}\par\addvspace{4pt}}
+\makeatother
+
+% ---------- Tableaux ----------
+% \begin{tableau}{colonnes C{fraction}...}{nombre de colonnes}
+\newlength{\largeurutile}
+\newcolumntype{C}[1]{>{\raggedright\arraybackslash}p{#1\largeurutile}}
+\newcommand{\filet}{\noalign{\nobreak{\color{filetgris}\hrule height 0.4pt}\penalty0 }}
+\newlength{\hauteurbandeau} % fond coloré de l'en-tête, #1 = nombre de lignes
+\newcommand{\bandeau}[1]{\noalign{\global\setlength{\hauteurbandeau}{\dimexpr#1\normalbaselineskip+0.35\normalbaselineskip+2pt\relax}%
+  {\color{menthe}\hrule height \hauteurbandeau}\nobreak\kern-\hauteurbandeau\nobreak}}
+\newcommand{\entete}[1]{\textbf{\color{nuit}#1}}
+\newenvironment{tableau}[2]
+  {\par\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.35}\setlength{\extrarowheight}{2pt}%
+   \setlength{\LTpre}{5pt}\setlength{\LTpost}{7pt}%
+   \setlength{\largeurutile}{\dimexpr\linewidth-#2\tabcolsep-#2\tabcolsep\relax}%
+   \begin{longtable}{#1}}
+  {\end{longtable}}
+
+% Passe à la page suivante s'il reste moins de #1 (évite un titre seul en bas de page)
+\newcommand{\besoin}[1]{\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax\newpage\fi}
+
+\begin{document}
+
+% ---------- Page de garde ----------
+\begin{titlepage}
+\noindent\begin{minipage}[c]{0.42\linewidth}\includegraphics[width=58mm]{logo-iit}\end{minipage}\hfill
+\begin{minipage}[c]{0.55\linewidth}\raggedleft
+  \textbf{Institut International de Technologie}\\[3pt]
+  \textcolor{black!65}{Université Nord Américaine privée}
+\end{minipage}
+
+\vspace{14mm}
+\begin{tcolorbox}[enhanced,colback=nuit,colframe=nuit,coltext=white,arc=4mm,boxrule=0pt,
+  left=14mm,right=14mm,top=16mm,bottom=16mm]
+  {\large\bfseries\color{ocre!75!yellow}RAPPORT DE MINI-PROJET\par}\vspace{8mm}
+  {\raggedright\fontsize{28}{36}\selectfont\bfseries Gestion des stages et du suivi des étudiants\par}\vspace{8mm}
+  {\raggedright\large Application Spring Boot avec interface Angular (CSR), pages Thymeleaf (SSR) et déploiement Docker\par}\vspace{8mm}
+  {\color{ocre}\rule{18mm}{1.2mm}}
+\end{tcolorbox}
+
+\vspace{14mm}
+\noindent\begin{minipage}[t]{0.5\linewidth}\large
+  {\normalsize\bfseries\color{sarcelle}RÉALISÉ PAR}\\[6pt]
+  Aicha Abdennadher\\[4pt] Nassim Mallouli\\[4pt] Mahdi Sahnoun
+\end{minipage}%
+\begin{minipage}[t]{0.5\linewidth}\large
+  {\normalsize\bfseries\color{sarcelle}ENSEIGNANT}\\[6pt]
+  Mohamed Zayani\\[14pt]
+  {\normalsize\bfseries\color{sarcelle}MODULE}\\[6pt]
+  Architectures logicielles évoluées :\\ Framework Spring
+\end{minipage}
+
+\vfill
+{\color{ocre}\hrule height 0.8pt}
+\vspace{3mm}
+\noindent Année universitaire 2026-2027\hfill
+\href{https://github.com/MahdiSahnoun/projet_spring}{github.com/MahdiSahnoun/projet\_spring}
+\end{titlepage}
+\setcounter{page}{2}
+
+\renewcommand{\contentsname}{Sommaire}
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+
+\section{Introduction et cahier des charges}
+
+\subsection{Contexte et objectifs}
+
+Un établissement universitaire doit suivre chaque année des stages qui font intervenir un étudiant, une entreprise d'accueil et un enseignant encadrant. Sans outil commun, les affectations, les livrables et les comptes rendus se dispersent entre courriels et tableurs.
+
+L'application développée centralise ce suivi, de la proposition du stage par l'étudiant jusqu'à sa validation finale par l'encadrant.
+
+\begin{itemize}
+  \item \textbf{Fonctionnel} : couvrir le parcours complet d'un stage pour trois acteurs.
+  \item \textbf{Architectural} : séparer front et back, puis présentation, métier et persistance.
+  \item \textbf{Technique} : proposer une interface CSR (page construite dans le navigateur) avec Angular, à travers une API REST, et une interface SSR (page construite par le serveur) avec Thymeleaf, sur les mêmes services.
+  \item \textbf{Organisationnel} : collaborer avec Git et GitHub, déployer avec Docker Compose.
+  \item \textbf{Sécurité} : authentifier chaque personne et ne lui ouvrir que l'espace de son rôle.
+\end{itemize}
+
+\besoin{45mm}
+\subsection{Acteurs}
+
+\begin{tableau}{C{0.284}C{0.503}C{0.213}}{3}
+  \bandeau{1} \entete{Acteur} & \entete{Rôle dans l'application} & \entete{Classe du modèle} \\ \filet \endhead
+  Administrateur pédagogique & Crée les comptes et leurs mots de passe, gère les référentiels, affecte les encadrants, consulte les statistiques & \code{Administrateur} \\ \filet
+  Enseignant encadrant & Suit ses étudiants, planifie les réunions, valide les étapes & \code{Enseignant} \\ \filet
+  Étudiant stagiaire & Propose son stage, déclare son avancement, dépose ses livrables & \code{Etudiant} \\ \filet
+\end{tableau}
+
+\besoin{45mm}
+\subsection{Exigences fonctionnelles}
+
+Les douze fonctionnalités de l'énoncé sont disponibles dans les deux interfaces. Chaque écran ne s'ouvre qu'après connexion, pour le rôle indiqué.
+
+\begin{tableau}{C{0.068}C{0.155}C{0.360}C{0.208}C{0.208}}{5}
+  \bandeau{2} \entete{N°} & \entete{Acteur} & \entete{Exigence} & \entete{Écran CSR (Angular)} & \entete{Écran SSR (Thymeleaf)} \\ \filet \endhead
+  EF1 & Administrateur & Gérer étudiants et enseignants & Étudiants, Enseignants & Étudiants, Enseignants \\ \filet
+  EF2 & Administrateur & Gérer les entreprises d'accueil & Entreprises & Entreprises \\ \filet
+  EF3 & Administrateur & Affecter un encadrant & Tableau de bord & Stages \\ \filet
+  EF4 & Administrateur & Consulter les statistiques & Tableau de bord & Statistiques \\ \filet
+  EF5 & Enseignant & Consulter ses étudiants & Mes stagiaires & Mes stagiaires \\ \filet
+  EF6 & Enseignant & Gérer les réunions de suivi & Fiche du stage & Fiche du stage \\ \filet
+  EF7 & Enseignant & Observer et recommander & Fiche du stage & Fiche du stage \\ \filet
+  EF8 & Enseignant & Valider les étapes & Fiche du stage & Fiche du stage \\ \filet
+  EF9 & Étudiant & Consulter son stage & Mon stage & Mon stage \\ \filet
+  EF10 & Étudiant & Déclarer son avancement & Mon stage & Mon stage \\ \filet
+  EF11 & Étudiant & Déposer ses livrables (liens) & Mon stage & Mon stage \\ \filet
+  EF12 & Étudiant & Lire les observations reçues & Mon stage & Mon stage \\ \filet
+\end{tableau}
+
+\besoin{45mm}
+\subsection{Règles de gestion}
+
+\begin{tableau}{C{0.077}C{0.551}C{0.372}}{3}
+  \bandeau{1} \entete{N°} & \entete{Règle} & \entete{Contrôlée dans} \\ \filet \endhead
+  RG1 & Un étudiant n'a qu'un seul stage actif (proposé, en cours ou terminé) & \code{StageServiceImpl} \\ \filet
+  RG2 & La date de fin suit la date de début & \code{VerificationsMetier} \\ \filet
+  RG3 & L'affectation d'un encadrant fait passer le stage de «~Proposé~» à «~En cours~» & \code{StageServiceImpl} \\ \filet
+  RG4 & Chaque étape attend la précédente & \code{EtapeStageServiceImpl} \\ \filet
+  RG5 & Valider la cinquième étape termine le stage & \code{EtapeStageServiceImpl} \\ \filet
+  RG6 & L'avancement déclaré ne diminue jamais & \code{DeclarationAvancementServiceImpl} \\ \filet
+  RG7 & Une réunion se planifie dans le futur & \code{ReunionSuiviServiceImpl} \\ \filet
+  RG8 & Seul l'encadrant valide, observe ou planifie & \code{StageServiceImpl} \\ \filet
+  RG9 & Un étudiant, un enseignant ou une entreprise lié à un stage ne peut pas être supprimé & Services CRUD \\ \filet
+  RG10 & Chacun n'agit qu'en son propre nom & \code{SecurityConfig}, \code{@IdConnecte} \\ \filet
+\end{tableau}
+
+Les cycles de vie du stage et des étapes sont dessinés en annexe~\ref{ann:A}.
+
+\besoin{45mm}
+\subsection{Exigences non fonctionnelles}
+
+\begin{tableau}{C{0.255}C{0.745}}{2}
+  \bandeau{1} \entete{Exigence} & \entete{Réponse apportée} \\ \filet \endhead
+  Modularité & Couches séparées par des interfaces de service \\ \filet
+  Évolutivité & Front et back indépendants, services partagés par MVC et REST \\ \filet
+  Intégrité & Services transactionnels, contraintes JPA et Bean Validation \\ \filet
+  Portabilité & Une image Docker par projet et quatre services Docker Compose \\ \filet
+  Ergonomie & Interfaces en français, messages explicites, affichage CSR adapté au mobile \\ \filet
+  Sécurité & Connexion obligatoire, trois rôles, accès limité à son propre dossier \\ \filet
+\end{tableau}
+
+
+\section{Architecture logicielle}
+
+\besoin{45mm}
+\subsection{Style architectural retenu}
+
+Le dépôt contient deux projets. \code{backend\_spring} est un \textbf{monolithe modulaire en couches} : il se déploie en un seul bloc, mais chaque couche a une responsabilité unique et ne dépend que de la couche située en dessous. \code{frontend\_spring} est l'application Angular ; elle ne connaît le back que par son API REST.
+
+\begin{tableau}{C{0.179}C{0.238}C{0.312}C{0.271}}{4}
+  \bandeau{1} \entete{Style étudié} & \entete{Avantage} & \entete{Inconvénient ici} & \entete{Décision} \\ \filet \endhead
+  Monolithe en couches & Simple à développer, tester et déployer & Montée en charge globale & Retenu \\ \filet
+  Microservices & Déploiement indépendant par service & Réseau, supervision et données réparties, trop lourds pour trois personnes & Écarté \\ \filet
+  Architecture hexagonale & Domaine isolé des frameworks & Davantage de classes d'adaptation & Écarté, idée de contrat reprise \\ \filet
+\end{tableau}
+
+\subsection{Découpage logique}
+
+\begin{figurefixe}
+  \includegraphics[width=0.64\linewidth]{01-architecture-logique}
+  \caption{Architecture logique en quatre couches}\label{fig:1}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:1}.} Une requête descend les couches une à une, et aucun contrôleur n'accède directement à un repository. Les deux interfaces, CSR et SSR, convergent vers les mêmes services.
+
+\textbf{Pourquoi ce choix.} Les règles de gestion sont écrites une seule fois. L'API REST et les pages Thymeleaf s'appuient toutes deux sur elles, sans les recopier.
+
+\subsection{Découpage physique}
+
+L'application se déploie sur quatre conteneurs Docker, reliés par le réseau interne de Docker Compose : \code{stages-\allowbreak{}front} (Nginx et Angular, port 4200), \code{stages-\allowbreak{}app} (Spring Boot, port 8080), \code{stages-\allowbreak{}mysql} (MySQL, port 3307) et \code{stages-\allowbreak{}phpmyadmin} (administration de la base, port 8081). Le navigateur est le seul composant extérieur ; la figure~\ref{fig:7} en donne la vue détaillée.
+
+\besoin{45mm}
+\subsection{Justification des choix}
+
+\begin{tableau}{C{0.298}C{0.351}C{0.351}}{3}
+  \bandeau{1} \entete{Choix} & \entete{Raison} & \entete{Compromis accepté} \\ \filet \endhead
+  Interfaces de service & Les contrôleurs se testent avec un service simulé, sans base & Une interface pour une seule implémentation \\ \filet
+  DTO séparés des entités & Le contrat JSON ne change pas avec le schéma ; pas de boucle de sérialisation & Conversion à écrire dans \code{ApiMapper} \\ \filet
+  CSR avec Angular, dans un projet séparé & Écrans découpés en composants typés ; front et back se testent et se livrent séparément & Second outil de construction (npm) et conteneur supplémentaire \\ \filet
+  MySQL en exécution, H2 en test & Tests rapides, sans serveur à démarrer & Écarts possibles entre les deux dialectes SQL \\ \filet
+  Session sur le serveur, sans JWT & Une seule connexion pour CSR et SSR ; un accès se ferme immédiatement & Sessions gardées en mémoire par une seule instance du back \\ \filet
+\end{tableau}
+
+
+\section{Conception UML}
+
+\subsection{Diagramme de paquetages}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{02-paquetages}
+  \caption{Diagramme de paquetages}\label{fig:2}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:2}.} Chaque paquetage du back correspond à une responsabilité. Le paquetage \code{Interfaces} sépare la présentation du métier : \code{controller} (SSR) et \code{api} (REST) l'appellent, \code{service} l'implémente. Le paquetage \code{securite} vérifie la connexion et le rôle avant qu'une requête n'atteigne un contrôleur.
+
+\textbf{Pourquoi cette conception.} Une implémentation peut changer sans toucher aux contrôleurs.
+
+\subsection{Diagrammes de classes par couche}
+
+\subsubsection*{Couche domaine}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{03-classes-domaine}
+  \caption{Diagramme de classes de la couche domaine}\label{fig:3}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:3}.} \code{Stage} est l'entité centrale : elle relie un étudiant, une entreprise et, après affectation, un encadrant. Les cinq classes du bas décrivent le suivi et n'existent pas sans leur stage.
+
+\textbf{Pourquoi cette conception.}
+
+\begin{itemize}
+  \item \textbf{Héritage} : \code{Personne} regroupe les attributs communs aux trois acteurs, ce qui garantit aussi l'unicité de l'email entre eux.
+  \item \textbf{Composition} : \code{CascadeType.ALL} et \code{orphanRemoval} lient le cycle de vie du suivi à celui du stage.
+\end{itemize}
+
+\subsubsection*{Couche métier}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{04-classes-metier}
+  \caption{Diagramme de classes de la couche métier, autour du stage}\label{fig:4}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:4}.} Les cinq services de suivi passent par \code{IStageService} pour charger un stage. Les méthodes \code{chargerStageDeLEtudiant} et \code{chargerStageDeLEncadrant} vérifient que l'acteur a le droit d'agir.
+
+\textbf{Pourquoi cette conception.} Le contrôle d'appartenance est écrit à un seul endroit. Un nouveau service de suivi en bénéficie sans le recopier. Les contrôles simples sont regroupés dans \code{VerificationsMetier}.
+
+\subsubsection*{Couche persistance}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{05-classes-persistance}
+  \caption{Diagramme de classes de la couche persistance}\label{fig:5}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:5}.} Chaque entité a son repository, qui hérite des opérations de \code{JpaRepository}. Les méthodes de \code{StageRepository} illustrent les deux formes utilisées : requêtes dérivées du nom et requêtes JPQL.
+
+\textbf{Pourquoi cette conception.} Les requêtes simples ne demandent aucun code SQL. Le JPQL est réservé aux statistiques et à l'annulation groupée des réunions.
+
+\subsubsection*{Couche présentation}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{06-classes-presentation}
+  \caption{Diagramme de classes de la couche présentation (REST)}\label{fig:6}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:6}.} Chaque contrôleur reçoit ses services par constructeur. Il valide un DTO d'écriture, appelle le service, puis renvoie un DTO de lecture. \code{ApiExceptionHandler} transforme les exceptions en réponses JSON.
+
+\textbf{Pourquoi cette conception.} Les contrôleurs restent courts et sans bloc \code{try/\allowbreak{}catch}. \code{SuiviRestController} réunit les cinq ressources de suivi, car elles dépendent toutes d'un stage.
+
+\textbf{Côté SSR.} Les neuf contrôleurs MVC appellent les mêmes interfaces de service. Ils placent les données dans le modèle et renvoient le nom d'un gabarit Thymeleaf au lieu d'un DTO.
+
+\subsection{Diagramme de déploiement}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{07-deploiement}
+  \caption{Diagramme de déploiement}\label{fig:7}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:7}.} Le navigateur charge Angular sur le port 4200 et les pages Thymeleaf sur le port 8080. Nginx relaie les appels \code{/api} vers le back. Le back et phpMyAdmin joignent MySQL par le réseau interne ; les données sont conservées dans le volume \code{mysql-\allowbreak{}data}.
+
+\textbf{Pourquoi cette conception.} Grâce au relais, l'interface Angular et l'API ont la même adresse pour le navigateur : aucune configuration CORS n'est nécessaire. Le contrôle de santé empêche le back de démarrer avant que MySQL soit prêt. Le port 3307 évite un conflit avec un MySQL déjà installé.
+
+\subsection{Diagrammes de séquence}
+
+\subsubsection*{Scénario CSR}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{08-sequence-csr}
+  \caption{Séquence CSR : un étudiant propose un stage}\label{fig:8}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:8}.} Le client Angular envoie du JSON. Le contrôleur vérifie le format, puis le service vérifie la règle «~un seul stage actif~» avant d'enregistrer. Si un stage actif existe, le service lève \code{RegleMetierException} et l'API répond 409. L'identifiant de l'étudiant vient de sa session. Le contrôle du rôle et le relais par Nginx ne sont pas dessinés.
+
+\textbf{Pourquoi cette conception.} Le format et la règle de gestion sont deux contrôles distincts, avec deux codes HTTP différents : 400 et 409. Le stage et ses cinq étapes sont créés dans la même transaction.
+
+\subsubsection*{Scénario SSR}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{09-sequence-ssr}
+  \caption{Séquence SSR : consulter un stage}\label{fig:9}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:9}.} \code{StageController} appelle le même \code{IStageService} que l'API, puis confie le stage au gabarit \code{stages/\allowbreak{}details}. Le navigateur reçoit une page déjà construite. La lecture des données de suivi n'est pas dessinée.
+
+\textbf{Pourquoi cette conception.} Le HTML est produit par le serveur, sans construire la page en JavaScript, et tout le métier existant est réutilisé.
+
+\besoin{45mm}
+
+\section{Réalisation technique}
+
+\besoin{45mm}
+\subsection{Technologies utilisées}
+
+\begin{tableau}{C{0.222}C{0.519}C{0.259}}{3}
+  \bandeau{1} \entete{Domaine} & \entete{Technologie} & \entete{Version} \\ \filet \endhead
+  Langages & Java (back), TypeScript (front) & Java 21 \\ \filet
+  Socle du back & Spring Boot & 4.1.2 \\ \filet
+  API et serveur web & Spring MVC (\code{starter-\allowbreak{}webmvc}) & Gérée par Spring Boot \\ \filet
+  Persistance & Spring Data JPA, Hibernate ORM & 7.4.13 (Hibernate) \\ \filet
+  Validation & Bean Validation (\code{starter-\allowbreak{}validation}) & Gérée par Spring Boot \\ \filet
+  Sécurité & Spring Security (\code{starter-\allowbreak{}security}), BCrypt & Gérée par Spring Boot \\ \filet
+  Base d'exécution & MySQL & 8.0 \\ \filet
+  Base de test & H2 en mémoire & 2.4.240 \\ \filet
+  Interface CSR & Angular, \code{HttpClient} & 21.2 \\ \filet
+  Interface SSR & Thymeleaf, Layout Dialect, Bootstrap & Gérée par Spring Boot \\ \filet
+  Serveur du front & Nginx & 1.28 \\ \filet
+  Construction & Maven, npm, Docker Compose & Maven 3.9, Node 22 \\ \filet
+\end{tableau}
+
+\besoin{45mm}
+\subsection{Endpoints REST}
+
+L'API expose 49 opérations. Une création renvoie 201 avec un en-tête \code{Location}, une suppression renvoie 204. Le \code{README.md} du dépôt donne le détail de chaque route.
+
+\begin{tableau}{C{0.176}C{0.402}C{0.065}C{0.357}}{4}
+  \bandeau{1} \entete{Famille} & \entete{Routes} & \entete{Nb} & \entete{Qui y accède} \\ \filet \endhead
+  Authentification & \code{/api/\allowbreak{}auth/\allowbreak{}connexion}, \code{/deconnexion}, \code{/moi} & 3 & Tous \\ \filet
+  Étudiants & \code{/api/\allowbreak{}etudiants}, \code{/\{id\}} & 5 & Administrateur, soi-même \\ \filet
+  Enseignants & \code{/api/\allowbreak{}enseignants}, \code{/\{id\}}, \code{/\{id\}/\allowbreak{}etudiants} & 6 & Administrateur, soi-même \\ \filet
+  Entreprises & \code{/api/\allowbreak{}entreprises}, \code{/\{id\}} & 5 & Administrateur, étudiant \\ \filet
+  Stages & \code{/api/\allowbreak{}stages}, \code{/\{id\}}, \code{/propositions}, \code{/\{id\}/\allowbreak{}encadrant}\ldots{} & 12 & Selon l'action et le rôle \\ \filet
+  Suivi & \code{/api/\allowbreak{}stages/\allowbreak{}\{id\}/\allowbreak{}\ldots{}}, \code{/api/\allowbreak{}etapes}, \code{/api/\allowbreak{}livrables}, \code{/api/\allowbreak{}reunions} & 17 & Étudiant et encadrant du stage ; lecture par l'administrateur \\ \filet
+  Statistiques & \code{/api/\allowbreak{}statistiques} & 1 & Administrateur \\ \filet
+\end{tableau}
+
+\subsection{Persistance}
+
+\begin{itemize}
+  \item \textbf{Héritage} : la stratégie \code{JOINED} crée une table \code{personne} et une table par acteur. Les colonnes propres à un acteur peuvent ainsi rester obligatoires.
+  \item \textbf{Énumérations} : elles sont stockées en texte (\code{EnumType.STRING}). Réordonner les valeurs ne corrompt pas les données.
+  \item \textbf{Schéma} : Hibernate le met à jour au démarrage (\code{ddl-\allowbreak{}auto=update}), un réglage adapté au développement.
+  \item \textbf{Pagination} : les recherches renvoient un \code{PageDto}, limité à 100 éléments par page.
+\end{itemize}
+
+\besoin{45mm}
+\subsection{Authentification et rôles}
+
+Chaque personne se connecte avec son email et son mot de passe, sur la page Angular ou sur la page Thymeleaf. Elle arrive ensuite dans l'espace de son rôle.
+
+\begin{tableau}{C{0.167}C{0.283}C{0.551}}{3}
+  \bandeau{1} \entete{Rôle} & \entete{Espace} & \entete{Droits} \\ \filet \endhead
+  Administrateur & Tableau de bord, étudiants, enseignants, entreprises, stages & Crée les comptes et leurs mots de passe, affecte les encadrants, annule un stage, consulte tous les dossiers \\ \filet
+  Enseignant & Mes stagiaires & Suit et valide les stages qu'il encadre, planifie les réunions, ajoute des observations \\ \filet
+  Étudiant & Mon stage & Propose un stage, soumet les étapes, déclare son avancement, dépose ses livrables \\ \filet
+\end{tableau}
+
+\begin{figurefixe}
+  \includegraphics[width=\largeurdiagramme]{10-sequence-authentification}
+  \caption{Connexion, puis requête d'une personne connectée}\label{fig:10}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:10}.} Spring Security retrouve la personne par son email, compare l'empreinte du mot de passe et ouvre une session. Les requêtes suivantes portent son cookie : sans session, la réponse est 401 ; avec un rôle insuffisant, 403.
+
+\textbf{Pourquoi cette conception.} L'identité vient de la session et jamais de la requête : on ne peut pas agir au nom d'une autre personne. Quatre protections complètent ce principe :
+
+\begin{itemize}
+  \item \textbf{Mots de passe} : seule leur empreinte BCrypt est enregistrée, et l'API ne la renvoie jamais.
+  \item \textbf{Dossiers} : \code{@PreAuthorize} limite la lecture à l'étudiant, à son encadrant et à l'administrateur.
+  \item \textbf{Écritures} : un jeton CSRF est exigé ; Angular le renvoie automatiquement.
+  \item \textbf{Changement d'accès} : un nouveau mot de passe ou email ferme les sessions ouvertes.
+\end{itemize}
+
+Le compte administrateur est préparé au démarrage à partir de \code{ADMIN\_EMAIL} et \code{ADMIN\_MOT\_DE\_PASSE}, définis dans \code{.env}. Il n'y a pas d'inscription libre : l'administrateur crée les autres comptes.
+
+\besoin{45mm}
+\subsection{Validation et gestion des erreurs}
+
+\begin{tableau}{C{0.148}C{0.426}C{0.426}}{3}
+  \bandeau{1} \entete{Niveau} & \entete{Mécanisme} & \entete{Exemple} \\ \filet \endhead
+  Navigateur & Formulaires réactifs Angular & \code{Validators.required}, \code{maxLength}, \code{email} \\ \filet
+  API et pages SSR & Bean Validation sur les DTO et les formulaires & \code{@NotBlank}, \code{@Email}, \code{@Pattern} sur le lien d'un livrable \\ \filet
+  Métier & Services et \code{VerificationsMetier} & Un seul stage actif, avancement non décroissant \\ \filet
+\end{tableau}
+
+\besoin{35mm}
+Une demande refusée renvoie l'un de ces codes :
+
+\begin{tableau}{C{0.071}C{0.465}C{0.465}}{3}
+  \bandeau{1} \entete{Code} & \entete{Cause} & \entete{Exception traitée} \\ \filet \endhead
+  400 & Champ ou paramètre invalide & \code{MethodArgumentNotValidException}, \code{ConstraintViolationException}, format \\ \filet
+  401 & Session absente ou mot de passe incorrect & Refus de Spring Security, dans \code{SecurityConfig} \\ \filet
+  403 & Rôle insuffisant, jeton CSRF absent ou dossier d'une autre personne & Refus de Spring Security ou \code{AccesRefuseException} \\ \filet
+  404 & Identifiant inconnu & \code{RessourceIntrouvableException} \\ \filet
+  409 & Règle de gestion non respectée & \code{RegleMetierException} \\ \filet
+\end{tableau}
+
+Toutes ces réponses partagent le format JSON \code{ErrorDto}. Côté SSR, \code{GlobalExceptionHandler} affiche la page \code{error-\allowbreak{}metier}. Chaque gestionnaire est limité à son paquetage : une erreur de page reste une page, une erreur de l'API reste du JSON.
+
+\subsection{Interfaces CSR et SSR}
+
+Le projet \code{frontend\_spring} propose une page de connexion et trois espaces : administration, étudiant et encadrant. Son code est organisé en trois dossiers :
+
+\begin{itemize}
+  \item \code{core} : le service \code{Api}, seul point d'accès au back, les modèles et la session ;
+  \item \code{pages} : un composant par écran, chargé à la première visite ;
+  \item \code{partage} : les composants réutilisés, comme les fenêtres et les messages.
+\end{itemize}
+
+Le serveur garde le dernier mot : ses refus, codes 400, 401, 403 et 409, s'affichent dans l'écran ou sous le champ concerné.
+
+Les pages Thymeleaf sont servies par le back sur le port 8080. Neuf contrôleurs MVC et 26 gabarits couvrent les mêmes parcours. Une mise en page commune, \code{layout.html}, porte les styles et un menu adapté au rôle connecté ; les erreurs de saisie s'affichent à côté des champs avec \code{th:errors}.
+
+L'annexe~\ref{ann:B} présente les deux interfaces, avec des données de démonstration.
+
+
+\section{Collaboration et intégration}
+
+\besoin{45mm}
+\subsection{Organisation GitHub}
+
+Le code est hébergé dans un dépôt GitHub unique. La branche \code{main} porte la version de référence ; chaque lot se développe sur sa propre branche, puis rejoint \code{main} par une Pull Request.
+
+\begin{tableau}{C{0.184}C{0.408}C{0.408}}{3}
+  \bandeau{1} \entete{Branche} & \entete{Contenu} & \entete{État au 25 décembre 2026} \\ \filet \endhead
+  \code{main} & Entités, repositories, services, configuration Docker & Publiée \\ \filet
+  \code{ssr-\allowbreak{}thymeleaf} & Contrôleurs MVC, gabarits Thymeleaf, tests SSR & Publiée ; fusion préparée en local dans \code{API-\allowbreak{}REST-\allowbreak{}et-\allowbreak{}CSR} \\ \filet
+  \code{API-\allowbreak{}REST-\allowbreak{}et-\allowbreak{}CSR} & Contrôleurs REST, DTO, première interface CSR, tests de l'API & Publiée, pas encore fusionnée dans \code{main} \\ \filet
+\end{tableau}
+
+La séparation en \code{backend\_spring} et \code{frontend\_spring}, l'interface Angular et l'authentification sont prêtes en local ; elles restent à publier.
+
+\besoin{45mm}
+\subsection{Répartition du travail}
+
+\begin{tableau}{C{0.255}C{0.146}C{0.315}C{0.285}}{4}
+  \bandeau{1} \entete{Lot de l'énoncé} & \entete{Responsable} & \entete{Travaux} & \entete{Avancement} \\ \filet \endhead
+  Étudiant 1 : SSR et interface web & Aicha Abdennadher & 8 contrôleurs MVC, 25 gabarits, 4 tests & Réalisé \\ \filet
+  Étudiant 2 : API REST et CSR & nassimmallouli & 6 contrôleurs, DTO, première interface CSR & Réalisé \\ \filet
+  Étudiant 3 : métier et persistance & Mahdi Sahnoun & Services, repositories, entités, Docker & Réalisé, sauf les tests de persistance \\ \filet
+\end{tableau}
+
+\besoin{45mm}
+\subsection{Historique, Pull Requests et résolution des conflits}
+
+\begin{tableau}{C{0.143}C{0.133}C{0.259}C{0.465}}{4}
+  \bandeau{1} \entete{Commit} & \entete{Date} & \entete{Auteur} & \entete{Contenu} \\ \filet \endhead
+  \code{7650179} & 25/12/2026 & nassimmallouli & API REST et CSR (17 fichiers) \\ \filet
+  \code{6736867} & 13/12/2026 & Aicha Abdennadher & SSR Thymeleaf (39 fichiers) \\ \filet
+  \code{c51bdfd} & 27/11/2026 & Mahdi Sahnoun & Socle métier, persistance et Docker \\ \filet
+  \code{1d6bc74} & 27/11/2026 & Mahdi Sahnoun & Premier commit \\ \filet
+\end{tableau}
+
+La fusion de \code{ssr-\allowbreak{}thymeleaf} dans \code{API-\allowbreak{}REST-\allowbreak{}et-\allowbreak{}CSR} est préparée en local et attend son commit. L'historique publié ne contient donc pas encore de fusion. Pour la suite, chaque membre met sa branche à jour avant d'ouvrir une Pull Request, résout les conflits en local avec l'auteur du code, relance les tests, puis fait relire son travail avant la fusion.
+
+\besoin{45mm}
+
+\section{Tests et déploiement}
+
+\besoin{45mm}
+\subsection{Stratégie de tests et résultats}
+
+\begin{tableau}{C{0.138}C{0.317}C{0.374}C{0.171}}{4}
+  \bandeau{1} \entete{Niveau} & \entete{Outil} & \entete{Ce qui est vérifié} & \entete{État} \\ \filet \endhead
+  Contrôleurs REST & MockMvc et Mockito & Codes HTTP, forme du DTO, erreurs par champ & 2 tests \\ \filet
+  Pages SSR & \code{@SpringBootTest}, MockMvc et H2 & Pages, CRUD, parcours des acteurs & 4 tests \\ \filet
+  Contexte & \code{@SpringBootTest} et H2 & Démarrage complet, mapping JPA, requêtes des repositories & 1 test \\ \filet
+  Sécurité & \code{@SpringBootTest}, MockMvc et H2 & Connexion, rôles, dossiers d'autrui, CSRF & 11 tests \\ \filet
+  Interface Angular & Vitest & Session, appels à l'API, erreurs, actions par rôle & 10 tests \\ \filet
+  Scénario complet & Script d'appels HTTP sur les conteneurs & Règles de gestion et parcours des trois acteurs & 60 appels, hors dépôt \\ \filet
+  Persistance & \code{@DataJpaTest} & Contraintes, cascades et requêtes JPQL & À écrire \\ \filet
+\end{tableau}
+
+Les 28 tests automatisés réussissent : 18 pour le back et 10 pour le front. Le scénario complet, joué le 25 décembre 2026 dans des conteneurs avec de vraies connexions, donne 60 réponses conformes sur 60. L'annexe~\ref{ann:C} en présente les principaux cas.
+
+Le compte rendu d'une réunion n'a pas été joué : la réunion doit être passée.
+
+\subsection{Configuration Docker}
+
+Le \code{Dockerfile} du back procède en deux étapes. La première compile le JAR avec Maven ; la seconde ne garde que le JRE et le JAR, lancé sans privilèges.
+
+Le front suit le même principe avec Node, puis Nginx. Dans \code{docker-\allowbreak{}compose.yml}, à la racine, trois choix rendent le démarrage fiable :
+
+\begin{itemize}
+  \item \textbf{Ordre de démarrage} : le back attend que MySQL soit déclaré sain par \code{mysqladmin ping}.
+  \item \textbf{Configuration externe} : les accès à MySQL et le compte administrateur viennent du fichier \code{.env}, non versionné.
+  \item \textbf{Durabilité} : le volume \code{mysql-\allowbreak{}data} conserve les données.
+\end{itemize}
+
+\subsection{Procédure d'installation}
+
+Prérequis : Git, Docker Compose, et les ports 4200, 8080, 8081 et 3307 libres.
+
+Une fois la nouvelle organisation publiée sur la branche, lancer ces commandes. Avant la dernière, remplacer dans \code{.env} les mots de passe de MySQL et celui de l'administrateur :
+
+\begin{lstlisting}
+git clone -b API-REST-et-CSR https://github.com/MahdiSahnoun/projet_spring.git
+cd projet_spring
+cp .env.example .env
+docker compose up --build -d
+\end{lstlisting}
+
+L'interface Angular répond sur \code{http://\allowbreak{}localhost:4200/}, les pages Thymeleaf et l'API sur \code{http://\allowbreak{}localhost:8080/}, phpMyAdmin sur \code{http://\allowbreak{}localhost:8081/}.
+
+Se connecter avec le compte administrateur, puis créer les autres comptes.
+
+Les tests se lancent sans Docker : \code{./\allowbreak{}mvnw test} dans \code{backend\_spring} (JDK 21), \code{npm ci} puis \code{npm test} dans \code{frontend\_spring} (Node 22). Pour tout arrêter en conservant les données : \code{docker compose down}.
+
+\besoin{45mm}
+
+\section{Conclusion et perspectives}
+
+Le parcours complet d'un stage fonctionne, de la proposition à la validation finale, dans les deux interfaces demandées : Angular pour le CSR et Thymeleaf pour le SSR. La séparation en couches leur permet de partager les mêmes règles de gestion et la même connexion : chaque personne n'accède qu'à l'espace de son rôle et à ses propres dossiers.
+
+\begin{tableau}{C{0.140}C{0.535}C{0.326}}{3}
+  \bandeau{1} \entete{Priorité} & \entete{Travail restant} & \entete{Pourquoi} \\ \filet \endhead
+  1 & Fusion, puis Pull Request vers \code{main} & Exigée par l'énoncé \\ \filet
+  2 & Tests de persistance avec \code{@DataJpaTest} & Exigés par l'énoncé \\ \filet
+  3 & Retrait du mot de passe de \code{application.properties} & Secret visible dans le dépôt \\ \filet
+\end{tableau}
+
+\appendix
+
+\section{Diagrammes d'états}\label{ann:A}
+
+\begin{figurefixe}
+  \includegraphics[width=0.62\linewidth]{11-etats}
+  \caption{Diagrammes d'états du stage et d'une étape}\label{fig:11}
+\end{figurefixe}
+
+\textbf{Ce que montre la figure~\ref{fig:11}.} Chaque flèche est une transition contrôlée par un service. Un stage validé ou annulé ne change plus d'état.
+
+\textbf{Pourquoi cette conception.} Un statut explicite rend les actions interdites faciles à détecter. Le statut \code{TERMINE} est automatique ; l'encadrant garde la validation finale.
+
+\section{Captures des deux interfaces}\label{ann:B}
+
+\begin{figurefixe}
+  \includegraphics[width=0.72\linewidth]{12-capture-connexion}
+  \caption{Page de connexion : CSR à gauche, SSR à droite}\label{fig:12}
+\end{figurefixe}
+
+\begin{figurefixe}
+  \includegraphics[width=0.94\linewidth]{13-capture-csr}
+  \caption{CSR : tableau de bord de l'administrateur à gauche, stage de l'étudiant à droite}\label{fig:13}
+\end{figurefixe}
+
+\begin{figurefixe}
+  \includegraphics[width=0.94\linewidth]{14-capture-encadrant}
+  \caption{Le même stage vu par l'encadrant : CSR à gauche, SSR à droite}\label{fig:14}
+\end{figurefixe}
+
+\besoin{45mm}
+\section{Cas de test du scénario}\label{ann:C}
+
+\begin{tableau}{C{0.624}C{0.231}C{0.146}}{3}
+  \bandeau{1} \entete{Cas vérifié} & \entete{Règle} & \entete{Réponse} \\ \filet \endhead
+  Date de fin avant la date de début & RG2 & 409 \\ \filet
+  Second stage pour le même étudiant & RG1 & 409 \\ \filet
+  Affectation d'un encadrant, stage «~En cours~» & RG3 & 200 \\ \filet
+  Avancement de 30 \% puis 10 \% & RG6 & 409 \\ \filet
+  Déclaration sur le stage d'un autre étudiant & Appartenance & 403 \\ \filet
+  Observation par un enseignant non encadrant & RG8 & 403 \\ \filet
+  Étape 2 soumise avant la validation de l'étape 1 & RG4 & 409 \\ \filet
+\end{tableau}
+
+\end{document}

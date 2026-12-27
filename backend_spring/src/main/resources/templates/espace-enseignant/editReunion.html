@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Modifier une réunion - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1>Modifier la réunion de suivi</h1>
+			<a class="bouton" th:href="@{/espace-enseignant/stage/{id}(id=${stageId})}">Retour au stage</a>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<form th:action="@{/espace-enseignant/reunion/{id}/update(id=${reunion.id})}"
+				method="post" th:object="${reunion}">
+				<input type="hidden" name="stageId" th:value="${stageId}" />
+				<div class="champ">
+					<label for="dateReunion">Date et heure</label>
+					<input id="dateReunion" type="datetime-local" name="dateReunion"
+						th:value="${reunion.dateReunion != null ? #dates.format(reunion.dateReunion, 'yyyy-MM-dd''T''HH:mm') : ''}" />
+					<span class="erreur-champ" th:errors="*{dateReunion}"></span>
+				</div>
+				<div class="champ">
+					<label for="modeReunion">Mode</label>
+					<select id="modeReunion" th:field="*{modeReunion}">
+						<option th:each="m : ${modesReunion}" th:value="${m}" th:text="${m}"></option>
+					</select>
+					<span class="erreur-champ" th:errors="*{modeReunion}"></span>
+				</div>
+				<div class="champ">
+					<label for="lieuOuLien">Lieu ou lien</label>
+					<input id="lieuOuLien" type="text" th:field="*{lieuOuLien}" />
+					<span class="erreur-champ" th:errors="*{lieuOuLien}"></span>
+				</div>
+				<div class="champ">
+					<label for="ordreDuJour">Ordre du jour</label>
+					<textarea id="ordreDuJour" rows="3" th:field="*{ordreDuJour}"></textarea>
+					<span class="erreur-champ" th:errors="*{ordreDuJour}"></span>
+				</div>
+				<div class="boutons">
+					<a class="bouton" th:href="@{/espace-enseignant/stage/{id}(id=${stageId})}">Annuler</a>
+					<button class="bouton principal" type="submit">Enregistrer</button>
+				</div>
+			</form>
+		</section>
+	</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Modifier étudiant - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1>Modifier l'étudiant</h1>
+			<a class="bouton" th:href="@{/etudiant/index}">Retour à la liste</a>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<form class="grille" th:action="@{/etudiant/update}" method="post" th:object="${etudiant}">
+				<div class="champ">
+					<label for="id">ID</label>
+					<input id="id" type="text" th:field="*{id}" readonly="readonly" />
+				</div>
+				<div class="champ">
+					<label for="matricule">Matricule</label>
+					<input id="matricule" type="text" th:field="*{matricule}" />
+					<span class="erreur-champ" th:errors="*{matricule}"></span>
+				</div>
+				<div class="champ">
+					<label for="nom">Nom</label>
+					<input id="nom" type="text" th:field="*{nom}" />
+					<span class="erreur-champ" th:errors="*{nom}"></span>
+				</div>
+				<div class="champ">
+					<label for="prenom">Prénom</label>
+					<input id="prenom" type="text" th:field="*{prenom}" />
+					<span class="erreur-champ" th:errors="*{prenom}"></span>
+				</div>
+				<div class="champ">
+					<label for="email">Email</label>
+					<input id="email" type="email" th:field="*{email}" />
+					<span class="erreur-champ" th:errors="*{email}"></span>
+				</div>
+				<div class="champ">
+					<label for="niveau">Niveau</label>
+					<input id="niveau" type="text" th:field="*{niveau}" />
+					<span class="erreur-champ" th:errors="*{niveau}"></span>
+				</div>
+				<div class="champ large">
+					<label for="motDePasse">Nouveau mot de passe <span class="facultatif">(facultatif)</span></label>
+					<input type="password" id="motDePasse" name="motDePasse"
+						autocomplete="new-password" minlength="8" maxlength="72" />
+					<p class="note">Laisser vide pour conserver le mot de passe actuel. Au moins 8 caractères.</p>
+				</div>
+				<div class="boutons">
+					<a class="bouton" th:href="@{/etudiant/index}">Annuler</a>
+					<button class="bouton principal" type="submit">Enregistrer</button>
+				</div>
+			</form>
+		</section>
+	</div>
+</body>
+</html>

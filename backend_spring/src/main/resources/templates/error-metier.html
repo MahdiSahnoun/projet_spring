@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Erreur - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1 th:text="${titreErreur} ?: 'Erreur'">Erreur</h1>
+		</header>
+
+		<section class="bloc">
+			<div class="alerte erreur" th:text="${messageErreur}">Une erreur métier est survenue.</div>
+			<a class="bouton principal" th:href="@{/}">Retour à l'accueil</a>
+		</section>
+	</div>
+</body>
+</html>

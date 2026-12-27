@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Modifier entreprise - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1>Modifier l'entreprise</h1>
+			<a class="bouton" th:href="@{/entreprise/index}">Retour à la liste</a>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<form class="grille" th:action="@{/entreprise/update}" method="post" th:object="${entreprise}">
+				<div class="champ">
+					<label for="id">ID</label>
+					<input id="id" type="text" th:field="*{id}" readonly="readonly" />
+				</div>
+				<div class="champ">
+					<label for="raisonSociale">Raison sociale</label>
+					<input id="raisonSociale" type="text" th:field="*{raisonSociale}" />
+					<span class="erreur-champ" th:errors="*{raisonSociale}"></span>
+				</div>
+				<div class="champ">
+					<label for="secteurActivite">Secteur d'activité</label>
+					<input id="secteurActivite" type="text" th:field="*{secteurActivite}" />
+					<span class="erreur-champ" th:errors="*{secteurActivite}"></span>
+				</div>
+				<div class="champ">
+					<label for="adresse">Adresse</label>
+					<input id="adresse" type="text" th:field="*{adresse}" />
+					<span class="erreur-champ" th:errors="*{adresse}"></span>
+				</div>
+				<div class="champ">
+					<label for="telephone">Téléphone</label>
+					<input id="telephone" type="text" th:field="*{telephone}" />
+					<span class="erreur-champ" th:errors="*{telephone}"></span>
+				</div>
+				<div class="champ large">
+					<label for="emailContact">Email de contact</label>
+					<input id="emailContact" type="email" th:field="*{emailContact}" />
+					<span class="erreur-champ" th:errors="*{emailContact}"></span>
+				</div>
+				<div class="boutons">
+					<a class="bouton" th:href="@{/entreprise/index}">Annuler</a>
+					<button class="bouton principal" type="submit">Enregistrer</button>
+				</div>
+			</form>
+		</section>
+	</div>
+</body>
+</html>

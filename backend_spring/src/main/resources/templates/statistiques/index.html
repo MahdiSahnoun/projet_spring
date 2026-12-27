@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Statistiques - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<div>
+				<h1>Statistiques des stages</h1>
+				<p>Synthèse globale de l'avancement et des répartitions.</p>
+			</div>
+		</header>
+
+		<dl class="indicateurs">
+			<div>
+				<div class="indicateur-tete">
+					<dt>Total des stages</dt>
+					<span class="kpi-icone" aria-hidden="true">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/></svg>
+					</span>
+				</div>
+				<dd th:text="${stats.nombreTotalStages}">0</dd>
+			</div>
+			<div>
+				<div class="indicateur-tete">
+					<dt>Propositions sans encadrant</dt>
+					<span class="kpi-icone" aria-hidden="true">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+					</span>
+				</div>
+				<dd th:text="${stats.nombrePropositionsSansEncadrant}">0</dd>
+			</div>
+			<div>
+				<div class="indicateur-tete">
+					<dt>Stages en retard</dt>
+					<span class="kpi-icone" aria-hidden="true">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+					</span>
+				</div>
+				<dd th:text="${stats.nombreStagesEnRetard}">0</dd>
+			</div>
+			<div>
+				<div class="indicateur-tete">
+					<dt>Taux d'étapes validées</dt>
+					<span class="kpi-icone" aria-hidden="true">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+					</span>
+				</div>
+				<dd th:text="${#numbers.formatDecimal(stats.tauxEtapesValidees, 1, 1) + ' %'}">0 %</dd>
+			</div>
+		</dl>
+
+		<div class="colonnes">
+			<section class="bloc">
+				<h2>Stages par statut</h2>
+				<table class="barres">
+					<tbody>
+						<tr th:if="${#maps.isEmpty(stats.nombreStagesParStatut)}">
+							<td class="vide">Aucune donnée</td>
+						</tr>
+						<tr th:each="entry : ${stats.nombreStagesParStatut}">
+							<th scope="row" th:text="${entry.key.libelle}"></th>
+							<td class="barre">
+								<div class="piste">
+									<span th:style="'width:' + (${stats.nombreTotalStages > 0} ? (${entry.value * 100 / stats.nombreTotalStages}) : 0) + '%'"></span>
+								</div>
+							</td>
+							<td class="valeur" th:text="${entry.value}"></td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section class="bloc">
+				<h2>Stages par entreprise</h2>
+				<table class="barres">
+					<tbody>
+						<tr th:if="${#maps.isEmpty(stats.nombreStagesParEntreprise)}">
+							<td class="vide">Aucune donnée</td>
+						</tr>
+						<tr th:each="entry : ${stats.nombreStagesParEntreprise}">
+							<th scope="row" th:text="${entry.key}"></th>
+							<td class="barre">
+								<div class="piste">
+									<span th:style="'width:' + (${stats.nombreTotalStages > 0} ? (${entry.value * 100 / stats.nombreTotalStages}) : 0) + '%'"></span>
+								</div>
+							</td>
+							<td class="valeur" th:text="${entry.value}"></td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section class="bloc">
+				<h2>Stages par encadrant</h2>
+				<table class="barres">
+					<tbody>
+						<tr th:if="${#maps.isEmpty(stats.nombreStagesParEncadrant)}">
+							<td class="vide">Aucune donnée</td>
+						</tr>
+						<tr th:each="entry : ${stats.nombreStagesParEncadrant}">
+							<th scope="row" th:text="${entry.key}"></th>
+							<td class="barre">
+								<div class="piste">
+									<span th:style="'width:' + (${stats.nombreTotalStages > 0} ? (${entry.value * 100 / stats.nombreTotalStages}) : 0) + '%'"></span>
+								</div>
+							</td>
+							<td class="valeur" th:text="${entry.value}"></td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+		</div>
+	</div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Modifier la proposition - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<div>
+				<h1>Modifier la proposition</h1>
+				<p th:text="${etudiant.nomComplet}"></p>
+			</div>
+			<a class="bouton" th:href="@{/espace-etudiant}">Retour à mon espace</a>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<form class="grille" th:action="@{/espace-etudiant/stage/{id}/update(id=${stage.id})}"
+				method="post" th:object="${stage}">
+				<div class="champ large">
+					<label for="idEntreprise">Entreprise d'accueil</label>
+					<select id="idEntreprise" name="idEntreprise" required="required">
+						<option th:each="ent : ${entreprises}" th:value="${ent.id}"
+							th:selected="${(idEntreprise != null and idEntreprise == ent.id) or (idEntreprise == null and stage.entreprise != null and stage.entreprise.id == ent.id)}"
+							th:text="${ent.raisonSociale}">
+						</option>
+					</select>
+				</div>
+				<div class="champ large">
+					<label for="sujet">Sujet du stage</label>
+					<input id="sujet" type="text" th:field="*{sujet}" />
+					<span class="erreur-champ" th:errors="*{sujet}"></span>
+				</div>
+				<div class="champ large">
+					<label for="description">Description</label>
+					<textarea id="description" rows="3" th:field="*{description}"></textarea>
+					<span class="erreur-champ" th:errors="*{description}"></span>
+				</div>
+				<div class="champ">
+					<label for="dateDebut">Date de début</label>
+					<input id="dateDebut" type="date" th:field="*{dateDebut}" />
+					<span class="erreur-champ" th:errors="*{dateDebut}"></span>
+				</div>
+				<div class="champ">
+					<label for="dateFin">Date de fin</label>
+					<input id="dateFin" type="date" th:field="*{dateFin}" />
+					<span class="erreur-champ" th:errors="*{dateFin}"></span>
+				</div>
+				<div class="boutons">
+					<a class="bouton" th:href="@{/espace-etudiant}">Annuler</a>
+					<button class="bouton principal" type="submit">Enregistrer</button>
+				</div>
+			</form>
+		</section>
+	</div>
+</body>
+</html>
