@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Confirmation entreprise - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1>Entreprise enregistrée</h1>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<dl class="infos">
+				<div>
+					<dt>ID</dt>
+					<dd th:text="${entreprise.id}"></dd>
+				</div>
+				<div>
+					<dt>Raison sociale</dt>
+					<dd th:text="${entreprise.raisonSociale}"></dd>
+				</div>
+				<div>
+					<dt>Secteur d'activité</dt>
+					<dd th:text="${entreprise.secteurActivite}"></dd>
+				</div>
+				<div>
+					<dt>Adresse</dt>
+					<dd th:text="${entreprise.adresse}"></dd>
+				</div>
+				<div>
+					<dt>Téléphone</dt>
+					<dd th:text="${entreprise.telephone}"></dd>
+				</div>
+				<div>
+					<dt>Email de contact</dt>
+					<dd th:text="${entreprise.emailContact}"></dd>
+				</div>
+			</dl>
+			<div class="boutons">
+				<a class="bouton" th:href="@{/entreprise/form}">Ajouter une autre</a>
+				<a class="bouton principal" th:href="@{/entreprise/index}">Liste des entreprises</a>
+			</div>
+		</section>
+	</div>
+</body>
+</html>

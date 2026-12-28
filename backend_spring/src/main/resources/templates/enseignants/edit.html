@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Modifier enseignant - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1>Modifier l'enseignant</h1>
+			<a class="bouton" th:href="@{/enseignant/index}">Retour à la liste</a>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<form class="grille" th:action="@{/enseignant/update}" method="post" th:object="${enseignant}">
+				<div class="champ">
+					<label for="id">ID</label>
+					<input id="id" type="text" th:field="*{id}" readonly="readonly" />
+				</div>
+				<div class="champ">
+					<label for="email">Email</label>
+					<input id="email" type="email" th:field="*{email}" />
+					<span class="erreur-champ" th:errors="*{email}"></span>
+				</div>
+				<div class="champ">
+					<label for="nom">Nom</label>
+					<input id="nom" type="text" th:field="*{nom}" />
+					<span class="erreur-champ" th:errors="*{nom}"></span>
+				</div>
+				<div class="champ">
+					<label for="prenom">Prénom</label>
+					<input id="prenom" type="text" th:field="*{prenom}" />
+					<span class="erreur-champ" th:errors="*{prenom}"></span>
+				</div>
+				<div class="champ">
+					<label for="grade">Grade</label>
+					<input id="grade" type="text" th:field="*{grade}" />
+					<span class="erreur-champ" th:errors="*{grade}"></span>
+				</div>
+				<div class="champ">
+					<label for="departement">Département</label>
+					<input id="departement" type="text" th:field="*{departement}" />
+					<span class="erreur-champ" th:errors="*{departement}"></span>
+				</div>
+				<div class="champ large">
+					<label for="motDePasse">Nouveau mot de passe <span class="facultatif">(facultatif)</span></label>
+					<input type="password" id="motDePasse" name="motDePasse"
+						autocomplete="new-password" minlength="8" maxlength="72" />
+					<p class="note">Laisser vide pour conserver le mot de passe actuel. Au moins 8 caractères.</p>
+				</div>
+				<div class="boutons">
+					<a class="bouton" th:href="@{/enseignant/index}">Annuler</a>
+					<button class="bouton principal" type="submit">Enregistrer</button>
+				</div>
+			</form>
+		</section>
+	</div>
+</body>
+</html>

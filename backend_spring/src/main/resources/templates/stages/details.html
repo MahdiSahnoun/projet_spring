@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Détails du stage - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<a class="retour" th:href="@{/stage/index}">
+			<span class="icone" aria-hidden="true">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+			</span>
+			<span>Retour aux stages</span>
+		</a>
+
+		<header class="page">
+			<div>
+				<h1 th:text="${stage.sujet}">Sujet du stage</h1>
+				<p>
+					<span th:text="${stage.etudiant.nomComplet + ' (' + stage.etudiant.matricule + ')'}"></span>,
+					<span th:text="${stage.entreprise.raisonSociale}"></span>.
+					Du <span th:text="${#dates.format(stage.dateDebut, 'yyyy-MM-dd')}"></span>
+					au <span th:text="${#dates.format(stage.dateFin, 'yyyy-MM-dd')}"></span>
+				</p>
+			</div>
+			<div class="page-actions">
+				<span class="statut" th:attr="data-statut=${stage.statut.name()}" th:text="${stage.statut.libelle}"></span>
+				<a class="bouton principal"
+					th:if="${stage.statut.name() == 'PROPOSE' or stage.statut.name() == 'EN_COURS'}"
+					th:href="@{/stage/affecter(id=${stage.id})}">Affecter un encadrant</a>
+			</div>
+		</header>
+
+		<section class="bloc">
+			<h2>Progression</h2>
+			<ol class="parcours">
+				<li th:each="et : ${etapes}" th:attr="data-statut=${et.statut.name()}">
+					<span class="repere" th:text="${et.statut.name() == 'VALIDEE' ? '✓' : et.ordre}">1</span>
+					<span class="nom" th:text="${et.typeEtape.libelle}">Étape</span>
+					<span class="etat" th:text="${et.statut}">Statut</span>
+				</li>
+			</ol>
+			<p class="commentaire" th:each="et : ${etapes}" th:if="${et.commentaireEncadrant != null and !#strings.isEmpty(et.commentaireEncadrant)}">
+				<strong th:text="${et.typeEtape.libelle} + ' : '"></strong>
+				<span th:text="${et.commentaireEncadrant}"></span>
+			</p>
+		</section>
+
+		<div class="colonnes deux">
+			<section class="bloc">
+				<h2>Déclarations d'avancement</h2>
+				<div class="etat-vide" th:if="${#lists.isEmpty(declarations)}">
+					<strong>Aucune déclaration</strong>
+					<p>Les déclarations d'avancement apparaîtront ici.</p>
+				</div>
+				<article class="entree" th:each="d : ${declarations}">
+					<p class="meta">
+						<strong th:text="${d.pourcentageAvancement + ' %'}"></strong> —
+						<span th:text="${#dates.format(d.dateDeclaration, 'yyyy-MM-dd HH:mm')}"></span>
+					</p>
+					<p th:text="${d.description}"></p>
+				</article>
+			</section>
+
+			<section class="bloc">
+				<h2>Livrables</h2>
+				<div class="etat-vide" th:if="${#lists.isEmpty(livrables)}">
+					<strong>Aucun livrable déposé</strong>
+					<p>Les liens vers les documents déposés apparaîtront ici.</p>
+				</div>
+				<article class="entree" th:each="l : ${livrables}">
+					<a th:href="${l.lien}" target="_blank" rel="noopener noreferrer"><strong th:text="${l.titre}"></strong></a>
+					<p class="meta" th:if="${l.etape != null}">
+						Étape : <span th:text="${l.etape.typeEtape.libelle}"></span>
+					</p>
+					<p th:text="${l.description}"></p>
+				</article>
+			</section>
+		</div>
+
+		<div class="colonnes deux">
+			<section class="bloc">
+				<h2>Réunions de suivi</h2>
+				<div class="etat-vide" th:if="${#lists.isEmpty(reunions)}">
+					<strong>Aucune réunion</strong>
+					<p>Les réunions planifiées et comptes rendus apparaîtront ici.</p>
+				</div>
+				<article class="rendez-vous" th:each="r : ${reunions}">
+					<time th:text="${#dates.format(r.dateReunion, 'yyyy-MM-dd HH:mm')}"></time>
+					<p>
+						<span th:text="${r.modeReunion}"></span>
+						<span class="statut" th:attr="data-statut=${r.statut.name()}" th:text="${r.statut}"></span>
+					</p>
+					<p th:text="${r.ordreDuJour}"></p>
+					<p class="commentaire" th:if="${r.compteRendu != null}">
+						<strong>Compte rendu :</strong> <span th:text="${r.compteRendu}"></span>
+					</p>
+				</article>
+			</section>
+
+			<section class="bloc">
+				<h2>Observations &amp; recommandations</h2>
+				<div class="etat-vide" th:if="${#lists.isEmpty(observations)}">
+					<strong>Aucune observation</strong>
+					<p>Les retours de l'encadrant seront listés ici.</p>
+				</div>
+				<article class="entree" th:each="o : ${observations}">
+					<p class="meta">
+						<span class="statut" th:text="${o.typeObservation}"></span>
+						<span th:text="${#dates.format(o.dateObservation, 'yyyy-MM-dd HH:mm')}"></span>
+					</p>
+					<p th:text="${o.contenu}"></p>
+				</article>
+			</section>
+		</div>
+
+		<section class="bloc">
+			<h2>Informations générales</h2>
+			<dl class="infos">
+				<div>
+					<dt>Encadrant</dt>
+					<dd th:text="${stage.encadrant != null ? stage.encadrant.nomComplet : 'Non affecté'}"></dd>
+				</div>
+				<div>
+					<dt>Référence</dt>
+					<dd><span class="id-badge" th:text="'#' + ${stage.id}"></span></dd>
+				</div>
+				<div class="large">
+					<dt>Description</dt>
+					<dd th:text="${stage.description} ?: 'Non renseignée'"></dd>
+				</div>
+			</dl>
+		</section>
+	</div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Affecter un encadrant - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1>Affecter un encadrant</h1>
+			<a class="bouton" th:href="@{/stage/index}">Retour aux stages</a>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<dl class="infos" style="margin-bottom: 20px;">
+				<div>
+					<dt>Stage</dt>
+					<dd th:text="${stage.sujet}"></dd>
+				</div>
+				<div>
+					<dt>Étudiant</dt>
+					<dd th:text="${stage.etudiant.nomComplet}"></dd>
+				</div>
+				<div>
+					<dt>Entreprise</dt>
+					<dd th:text="${stage.entreprise.raisonSociale}"></dd>
+				</div>
+			</dl>
+
+			<form th:action="@{/stage/affecter}" method="post">
+				<input type="hidden" name="idStage" th:value="${stage.id}" />
+				<div class="champ">
+					<label for="idEnseignant">Enseignant encadrant</label>
+					<select id="idEnseignant" name="idEnseignant" required="required">
+						<option th:each="ens : ${enseignants}" th:value="${ens.id}"
+							th:selected="${stage.encadrant != null and stage.encadrant.id == ens.id}"
+							th:text="${ens.nomComplet + ' (' + (ens.departement != null ? ens.departement : '') + ')'}">
+						</option>
+					</select>
+				</div>
+				<div class="boutons">
+					<a class="bouton" th:href="@{/stage/index}">Annuler</a>
+					<button class="bouton principal" type="submit">Affecter</button>
+				</div>
+			</form>
+		</section>
+	</div>
+</body>
+</html>

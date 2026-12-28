@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8" />
+<title>Confirmation enseignant - Suivi des stages</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<header class="page">
+			<h1>Enseignant enregistré</h1>
+		</header>
+
+		<section class="bloc formulaire-centre">
+			<dl class="infos">
+				<div>
+					<dt>ID</dt>
+					<dd th:text="${enseignant.id}"></dd>
+				</div>
+				<div>
+					<dt>Nom</dt>
+					<dd th:text="${enseignant.nom}"></dd>
+				</div>
+				<div>
+					<dt>Prénom</dt>
+					<dd th:text="${enseignant.prenom}"></dd>
+				</div>
+				<div>
+					<dt>Email</dt>
+					<dd th:text="${enseignant.email}"></dd>
+				</div>
+				<div>
+					<dt>Grade</dt>
+					<dd th:text="${enseignant.grade}"></dd>
+				</div>
+				<div>
+					<dt>Département</dt>
+					<dd th:text="${enseignant.departement}"></dd>
+				</div>
+			</dl>
+			<div class="boutons">
+				<a class="bouton" th:href="@{/enseignant/form}">Ajouter un autre</a>
+				<a class="bouton principal" th:href="@{/enseignant/index}">Liste des enseignants</a>
+			</div>
+		</section>
+	</div>
+</body>
+</html>

@@ -1,0 +1,508 @@
+@if (lienRetour(); as retour) {
+  <button type="button" class="retour" (click)="revenir()">
+    <app-icone nom="retour" [taille]="16" />
+    <span>{{ retour.texte }}</span>
+  </button>
+}
+
+@if (erreur()) {
+  <app-etat-erreur (reessayer)="charger()" />
+} @else if (dossier(); as d) {
+  <header class="page">
+    <div>
+      <h1>{{ d.stage.sujet }}</h1>
+      <p>
+        {{ d.stage.etudiantNom }}, {{ d.stage.entrepriseNom }}. Du
+        {{ d.stage.dateDebut | date: 'd MMMM y' }} au {{ d.stage.dateFin | date: 'd MMMM y' }}
+      </p>
+    </div>
+    <app-statut [code]="d.stage.statut" />
+  </header>
+
+  @if (d.stage.statut === 'PROPOSE' && mode() === 'etudiant') {
+    <div class="avis">
+      <p>Votre proposition attend un encadrant. Vous pouvez encore la modifier ou la retirer.</p>
+      <button type="button" class="bouton" (click)="fenetre.set({ type: 'proposition' })">
+        <app-icone nom="modifier" [taille]="16" />
+        <span>Modifier</span>
+      </button>
+      <button type="button" class="bouton danger" (click)="retirer()">
+        <app-icone nom="supprimer" [taille]="16" />
+        <span>Retirer</span>
+      </button>
+    </div>
+  }
+  @if (d.stage.statut === 'TERMINE' && mode() === 'encadrant') {
+    <div class="avis">
+      <p>Les cinq étapes sont validées. Il reste à prononcer la validation finale du stage.</p>
+      <button
+        type="button"
+        class="bouton principal"
+        [disabled]="actions.occupe()"
+        (click)="valider()"
+      >
+        <app-icone nom="verifier" [taille]="16" />
+        <span>Valider le stage</span>
+      </button>
+    </div>
+  }
+
+  <section class="bloc">
+    <h2>
+      <app-icone nom="stage" [taille]="18" />
+      <span>Progression</span>
+    </h2>
+    <app-parcours [etapes]="d.etapes" />
+    @if (enCours() && etapeCourante(); as etape) {
+      <div class="etape-courante">
+        <p>
+          <strong>{{ libelle(etape.typeEtape) }}</strong>
+          @switch (etape.statut) {
+            @case ('SOUMISE') {
+              attend la décision de l’encadrant.
+            }
+            @case ('A_REVOIR') {
+              est à revoir.
+            }
+            @default {
+              est l’étape en cours.
+            }
+          }
+        </p>
+        @if (mode() === 'etudiant' && etape.statut !== 'SOUMISE') {
+          <button
+            type="button"
+            class="bouton principal"
+            [disabled]="actions.occupe()"
+            (click)="soumettre(etape)"
+          >
+            Soumettre cette étape
+          </button>
+        }
+        @if (mode() === 'encadrant' && etape.statut === 'SOUMISE') {
+          <button type="button" class="bouton" (click)="ouvrirDecision(etape, 'revision')">
+            Demander une révision
+          </button>
+          <button
+            type="button"
+            class="bouton principal"
+            (click)="ouvrirDecision(etape, 'validation')"
+          >
+            Valider l’étape
+          </button>
+        }
+      </div>
+    }
+    @for (e of commentaires(); track e.id) {
+      <p class="commentaire">
+        <strong>{{ libelle(e.typeEtape) }} :</strong> {{ e.commentaireEncadrant }}
+      </p>
+    }
+  </section>
+
+  <div class="colonnes deux">
+    <section class="bloc">
+      <div class="titre">
+        <h2>
+          <app-icone nom="horloge" [taille]="18" />
+          <span>Avancement</span>
+        </h2>
+        @if (mode() === 'etudiant' && enCours()) {
+          <button type="button" class="bouton" (click)="ouvrirAvancement()">
+            <app-icone nom="plus" [taille]="16" />
+            <span>Déclarer</span>
+          </button>
+        }
+      </div>
+      <div class="jauge">
+        <progress max="100" [value]="avancement()" aria-label="Avancement déclaré"></progress>
+        <strong>{{ avancement() }} %</strong>
+      </div>
+      @for (x of d.declarations; track x.id) {
+        <article class="entree">
+          <p class="meta">
+            {{ x.pourcentageAvancement }} %, le {{ x.dateDeclaration | date: 'd MMM y' }}
+          </p>
+          <p>{{ x.description }}</p>
+        </article>
+      } @empty {
+        <app-etat-vide
+          icone="horloge"
+          titre="Aucun avancement déclaré"
+          texte="Les points d’avancement saisis au fil du stage s’afficheront ici."
+        />
+      }
+    </section>
+
+    <section class="bloc">
+      <div class="titre">
+        <h2>
+          <app-icone nom="fichier" [taille]="18" />
+          <span>Livrables</span>
+        </h2>
+        @if (mode() === 'etudiant' && enCours()) {
+          <button type="button" class="bouton" (click)="ouvrirLivrable()">
+            <app-icone nom="plus" [taille]="16" />
+            <span>Déposer</span>
+          </button>
+        }
+      </div>
+      @for (x of d.livrables; track x.id) {
+        <article class="entree">
+          <a [href]="x.lien" target="_blank" rel="noopener noreferrer"
+            ><strong>{{ x.titre }}</strong></a
+          >
+          <p class="meta">
+            {{ x.etapeType ? libelle(x.etapeType) + ', le' : 'Le' }}
+            {{ x.dateDepot | date: 'd MMM y' }}
+          </p>
+          @if (x.description) {
+            <p>{{ x.description }}</p>
+          }
+          @if (mode() === 'etudiant' && enCours() && supprimable(x)) {
+            <button type="button" class="lien danger" (click)="supprimerLivrable(x)">
+              <app-icone nom="supprimer" [taille]="14" />
+              <span>Supprimer</span>
+            </button>
+          }
+        </article>
+      } @empty {
+        <app-etat-vide
+          icone="fichier"
+          titre="Aucun livrable déposé"
+          texte="Ajoutez les liens vers vos rapports, dépôts ou présentations."
+        />
+      }
+    </section>
+
+    <section class="bloc">
+      <div class="titre">
+        <h2>
+          <app-icone nom="calendrier" [taille]="18" />
+          <span>Réunions</span>
+        </h2>
+        @if (mode() === 'encadrant' && enCours()) {
+          <button type="button" class="bouton" (click)="ouvrirReunion(null)">
+            <app-icone nom="plus" [taille]="16" />
+            <span>Planifier</span>
+          </button>
+        }
+      </div>
+      @for (r of d.reunions; track r.id) {
+        <article class="entree">
+          <div class="titre">
+            <strong>{{ r.dateReunion | date: "d MMMM y 'à' HH:mm" }}</strong>
+            <app-statut [code]="r.statut" />
+          </div>
+          <p class="meta">
+            {{ libelle(r.modeReunion) }}{{ r.lieuOuLien ? ', ' + r.lieuOuLien : '' }}
+          </p>
+          <p>{{ r.ordreDuJour }}</p>
+          @if (r.compteRendu) {
+            <p class="commentaire"><strong>Compte rendu :</strong> {{ r.compteRendu }}</p>
+          }
+          @if (mode() === 'encadrant' && r.statut === 'PLANIFIEE') {
+            @if (estPassee(r)) {
+              <button type="button" class="lien" (click)="ouvrirCompteRendu(r)">
+                Rédiger le compte rendu
+              </button>
+            }
+            <button type="button" class="lien" (click)="ouvrirReunion(r)">Modifier</button>
+            <button type="button" class="lien danger" (click)="annulerReunion(r)">Annuler</button>
+          }
+        </article>
+      } @empty {
+        <app-etat-vide
+          icone="calendrier"
+          titre="Aucune réunion planifiée"
+          texte="Les points de suivi et leurs comptes rendus apparaîtront dans cette section."
+        />
+      }
+    </section>
+
+    <section class="bloc">
+      <div class="titre">
+        <h2>
+          <app-icone nom="commentaire" [taille]="18" />
+          <span>Retours de l’encadrant</span>
+        </h2>
+        @if (mode() === 'encadrant' && (enCours() || d.stage.statut === 'TERMINE')) {
+          <button type="button" class="bouton" (click)="ouvrirObservation()">
+            <app-icone nom="plus" [taille]="16" />
+            <span>Ajouter</span>
+          </button>
+        }
+      </div>
+      @for (o of d.observations; track o.id) {
+        <article class="entree">
+          <p class="meta">
+            {{ libelle(o.typeObservation) }} de {{ o.auteurNom }}, le
+            {{ o.dateObservation | date: 'd MMM y' }}
+          </p>
+          <p>{{ o.contenu }}</p>
+        </article>
+      } @empty {
+        <app-etat-vide
+          icone="commentaire"
+          titre="Aucun retour pour le moment"
+          texte="Les observations et recommandations de l’encadrant seront listées ici."
+        />
+      }
+    </section>
+  </div>
+
+  <section class="bloc">
+    <h2>
+      <app-icone nom="info" [taille]="18" />
+      <span>Informations</span>
+    </h2>
+    <dl class="infos">
+      <div>
+        <dt>Encadrant</dt>
+        <dd>{{ d.stage.encadrantNom ?? 'En attente d’affectation' }}</dd>
+      </div>
+      <div>
+        <dt>Proposé le</dt>
+        <dd>{{ d.stage.dateCreation | date: 'd MMMM y' }}</dd>
+      </div>
+      <div class="large">
+        <dt>Description</dt>
+        <dd>{{ d.stage.description || 'Non renseignée' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (fenetre(); as f) {
+    @switch (f.type) {
+      @case ('proposition') {
+        <app-modale titre="Modifier la proposition" (fermer)="fenetre.set(null)">
+          <app-formulaire-stage [stage]="d.stage" (enregistre)="terminer()" />
+        </app-modale>
+      }
+      @case ('avancement') {
+        <app-modale titre="Déclarer mon avancement" (fermer)="fenetre.set(null)">
+          <form [formGroup]="formAvancement" (ngSubmit)="declarer()" class="grille" novalidate>
+            <app-champ
+              class="large"
+              pour="pourcentage"
+              texte="Avancement en %"
+              [controle]="formAvancement.controls.pourcentageAvancement"
+            >
+              <input
+                id="pourcentage"
+                type="number"
+                min="0"
+                max="100"
+                formControlName="pourcentageAvancement"
+              />
+            </app-champ>
+            <app-champ
+              class="large"
+              pour="travaux"
+              texte="Travaux réalisés"
+              [controle]="formAvancement.controls.description"
+            >
+              <textarea id="travaux" rows="4" formControlName="description"></textarea>
+            </app-champ>
+            <div class="boutons">
+              <button class="bouton principal" [disabled]="actions.occupe()">Enregistrer</button>
+            </div>
+          </form>
+        </app-modale>
+      }
+      @case ('livrable') {
+        <app-modale titre="Déposer un livrable" (fermer)="fenetre.set(null)">
+          <form [formGroup]="formLivrable" (ngSubmit)="deposer()" class="grille" novalidate>
+            <app-champ
+              class="large"
+              pour="titre"
+              texte="Titre"
+              [controle]="formLivrable.controls.titre"
+            >
+              <input id="titre" formControlName="titre" />
+            </app-champ>
+            <app-champ
+              class="large"
+              pour="lien"
+              texte="Lien du document"
+              [controle]="formLivrable.controls.lien"
+            >
+              <input id="lien" type="url" placeholder="https://" formControlName="lien" />
+            </app-champ>
+            <app-champ
+              class="large"
+              pour="etapeId"
+              texte="Étape concernée"
+              [requis]="false"
+              [controle]="formLivrable.controls.etapeId"
+            >
+              <select id="etapeId" formControlName="etapeId">
+                <option value="">Aucune</option>
+                @for (e of etapesOuvertes(); track e.id) {
+                  <option [value]="e.id">{{ libelle(e.typeEtape) }}</option>
+                }
+              </select>
+            </app-champ>
+            <app-champ
+              class="large"
+              pour="detail"
+              texte="Description"
+              [requis]="false"
+              [controle]="formLivrable.controls.description"
+            >
+              <textarea id="detail" rows="3" formControlName="description"></textarea>
+            </app-champ>
+            <div class="boutons">
+              <button class="bouton principal" [disabled]="actions.occupe()">Déposer</button>
+            </div>
+          </form>
+        </app-modale>
+      }
+      @case ('decision') {
+        <app-modale
+          [titre]="f.decision === 'validation' ? 'Valider l’étape' : 'Demander une révision'"
+          (fermer)="fenetre.set(null)"
+        >
+          <form
+            [formGroup]="formTexte"
+            (ngSubmit)="decider(f.etape, f.decision)"
+            class="grille"
+            novalidate
+          >
+            <app-champ
+              class="large"
+              pour="commentaire"
+              texte="Commentaire pour l’étudiant"
+              [requis]="f.decision === 'revision'"
+              [controle]="formTexte.controls.texte"
+            >
+              <textarea id="commentaire" rows="4" formControlName="texte"></textarea>
+            </app-champ>
+            <div class="boutons">
+              <button class="bouton principal" [disabled]="actions.occupe()">
+                {{ f.decision === 'validation' ? 'Valider l’étape' : 'Demander la révision' }}
+              </button>
+            </div>
+          </form>
+        </app-modale>
+      }
+      @case ('reunion') {
+        <app-modale
+          [titre]="f.reunion ? 'Modifier la réunion' : 'Planifier une réunion'"
+          (fermer)="fenetre.set(null)"
+        >
+          <form
+            [formGroup]="formReunion"
+            (ngSubmit)="enregistrerReunion(f.reunion)"
+            class="grille"
+            novalidate
+          >
+            <app-champ
+              pour="dateReunion"
+              texte="Date et heure"
+              [controle]="formReunion.controls.dateReunion"
+            >
+              <input id="dateReunion" type="datetime-local" formControlName="dateReunion" />
+            </app-champ>
+            <app-champ
+              pour="modeReunion"
+              texte="Modalité"
+              [controle]="formReunion.controls.modeReunion"
+            >
+              <select id="modeReunion" formControlName="modeReunion">
+                <option value="PRESENTIEL">Présentiel</option>
+                <option value="DISTANCIEL">Distanciel</option>
+              </select>
+            </app-champ>
+            <app-champ
+              class="large"
+              pour="lieu"
+              texte="Lieu ou lien"
+              [requis]="false"
+              [controle]="formReunion.controls.lieuOuLien"
+            >
+              <input id="lieu" formControlName="lieuOuLien" />
+            </app-champ>
+            <app-champ
+              class="large"
+              pour="ordre"
+              texte="Ordre du jour"
+              [controle]="formReunion.controls.ordreDuJour"
+            >
+              <textarea id="ordre" rows="3" formControlName="ordreDuJour"></textarea>
+            </app-champ>
+            <div class="boutons">
+              <button class="bouton principal" [disabled]="actions.occupe()">
+                {{ f.reunion ? 'Enregistrer' : 'Planifier' }}
+              </button>
+            </div>
+          </form>
+        </app-modale>
+      }
+      @case ('compte-rendu') {
+        <app-modale titre="Rédiger le compte rendu" (fermer)="fenetre.set(null)">
+          <form
+            [formGroup]="formTexte"
+            (ngSubmit)="enregistrerCompteRendu(f.reunion)"
+            class="grille"
+            novalidate
+          >
+            <app-champ
+              class="large"
+              pour="cr"
+              texte="Compte rendu"
+              [controle]="formTexte.controls.texte"
+            >
+              <textarea id="cr" rows="6" formControlName="texte"></textarea>
+            </app-champ>
+            <div class="boutons">
+              <button class="bouton principal" [disabled]="actions.occupe()">Enregistrer</button>
+            </div>
+          </form>
+        </app-modale>
+      }
+      @case ('observation') {
+        <app-modale titre="Ajouter un retour" (fermer)="fenetre.set(null)">
+          <form [formGroup]="formObservation" (ngSubmit)="observer()" class="grille" novalidate>
+            <app-champ
+              pour="typeObservation"
+              texte="Nature"
+              [controle]="formObservation.controls.typeObservation"
+            >
+              <select id="typeObservation" formControlName="typeObservation">
+                <option value="OBSERVATION">Observation</option>
+                <option value="RECOMMANDATION">Recommandation</option>
+              </select>
+            </app-champ>
+            <app-champ
+              pour="reunionId"
+              texte="Réunion liée"
+              [requis]="false"
+              [controle]="formObservation.controls.reunionId"
+            >
+              <select id="reunionId" formControlName="reunionId">
+                <option value="">Aucune</option>
+                @for (r of d.reunions; track r.id) {
+                  <option [value]="r.id">{{ r.dateReunion | date: 'd MMM y, HH:mm' }}</option>
+                }
+              </select>
+            </app-champ>
+            <app-champ
+              class="large"
+              pour="contenu"
+              texte="Message"
+              [controle]="formObservation.controls.contenu"
+            >
+              <textarea id="contenu" rows="5" formControlName="contenu"></textarea>
+            </app-champ>
+            <div class="boutons">
+              <button class="bouton principal" [disabled]="actions.occupe()">Envoyer</button>
+            </div>
+          </form>
+        </app-modale>
+      }
+    }
+  }
+} @else {
+  <app-squelette variante="dossier" />
+}
