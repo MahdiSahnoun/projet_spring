@@ -3,9 +3,6 @@ package spring.jpa.controller;
 import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
 
-/**
- * Utilitaires partagés par les contrôleurs MVC pour la pagination (TP Partie 03/04).
- */
 final class ControllerUtils {
 
 	static final int TAILLE_PAGE = 6;

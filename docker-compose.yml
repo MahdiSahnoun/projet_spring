@@ -37,17 +37,6 @@ services:
     ports:
       - "8080:8080"
 
-  front:
-    build: ./frontend_spring
-    container_name: stages-front
-    restart: unless-stopped
-    depends_on:
-      - application
-    environment:
-      BACKEND_URL: http://application:8080
-    ports:
-      - "4200:80"
-
   phpmyadmin:
     image: phpmyadmin:5
     container_name: stages-phpmyadmin

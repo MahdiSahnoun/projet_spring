@@ -32,10 +32,7 @@ public class EnseignantController {
 			@RequestParam(name = "motCle", defaultValue = "") String mc) {
 		int page = Math.max(0, p);
 		Page<Enseignant> pg = enseignantService.rechercherEnseignantsParNom(mc, page, ControllerUtils.TAILLE_PAGE);
-		if (pg.getTotalPages() > 0 && page >= pg.getTotalPages()) {
-			page = pg.getTotalPages() - 1;
-			pg = enseignantService.rechercherEnseignantsParNom(mc, page, ControllerUtils.TAILLE_PAGE);
-		}
+		
 		ControllerUtils.ajouterPaginationAuModele(model, "pageEnseignants", pg, page, mc);
 		return "enseignants/liste";
 	}
